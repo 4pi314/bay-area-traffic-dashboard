@@ -50,6 +50,7 @@ def main():
         tile = '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>'
         for pattern in ["https://basemap.nationalmap.gov/**", "https://tile.openstreetmap.org/**"]:
             map_page.route(pattern, lambda route: route.fulfill(body=tile, content_type="image/svg+xml"))
+        map_page.clock.install()
         map_page.goto(os.environ.get("APP_URL", "http://127.0.0.1:8000"))
         map_page.get_by_text("Showing 5 of 5 matching incidents").wait_for()
         assert map_page.locator(".incident-marker").count() > 0
@@ -57,7 +58,11 @@ def main():
         map_page.get_by_role("button", name="Streets").click()
         map_page.locator('#map img[src*="tile.openstreetmap.org"]').first.wait_for()
         map_page.locator(".incident-link").first.click()
-        assert map_page.locator(".leaflet-popup-content").inner_text()
+        headline = map_page.locator(".leaflet-popup-content").inner_text()
+        assert headline
+        with map_page.expect_response(lambda res: "/api/incidents?" in res.url):
+            map_page.clock.fast_forward(120_000)
+        assert map_page.locator(".leaflet-popup-content").inner_text() == headline
         map_page.get_by_role("button", name="Aerial").click()
         assert map_page.locator("#aerial").get_attribute("aria-pressed") == "true"
         assert not errors, errors

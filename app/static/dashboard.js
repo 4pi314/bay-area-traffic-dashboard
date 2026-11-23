@@ -6,6 +6,7 @@ let markers;
 let pending;
 let appliedQuery = new URLSearchParams();
 let pageOffset = 0;
+let renderedSnapshot;
 const mapSymbols = {collision: '×', closure: '−', construction: '▲', other: '•'};
 
 function initializeMap() {
@@ -71,17 +72,21 @@ function renderIncident(incident) {
   title.append(focus);
 }
 
-async function refresh(offset = 0) {
+async function refresh(offset = 0, background = false) {
+  if (background && pending) return;
   pending?.abort();
   const controller = new AbortController();
   pending = controller;
   const params = new URLSearchParams(appliedQuery);
   params.set('offset', offset);
   const url = '/api/incidents?' + params;
-  byId('page-nav').hidden = true;
-  byId('result-count').textContent = 'Loading incidents…';
-  byId('incidents').replaceChildren();
-  markers?.clearLayers();
+  if (!background) {
+    byId('page-nav').hidden = true;
+    byId('result-count').textContent = 'Loading incidents…';
+    byId('incidents').replaceChildren();
+    markers?.clearLayers();
+    renderedSnapshot = undefined;
+  }
   try {
     const response = await fetch(url, {signal: controller.signal});
     if (!response.ok) throw new Error('Request failed');
@@ -97,11 +102,15 @@ async function refresh(offset = 0) {
     byId('freshness').textContent = demo ? 'Fixed sample data · Snapshot recorded ' + recorded :
       (data.meta.stale ? 'Data may be outdated' : 'Recent data') + ' · Last collected ' + recorded +
       (data.meta.collection_outcome !== 'success' ? ' · Updates delayed' : '');
+    if (background && renderedSnapshot === data.meta.snapshot_id) return;
+    renderedSnapshot = data.meta.snapshot_id;
+    byId('incidents').replaceChildren();
+    markers?.clearLayers();
     byId('result-count').textContent = data.total ? (offset ? 'Showing ' + (offset + 1) + '–' : 'Showing ') +
       (offset + data.items.length) + ' of ' + data.total + ' matching incidents' : 'No incidents match these filters.';
     data.items.forEach(renderIncident);
     const bounds = markers?.getBounds();
-    if (bounds?.isValid()) map.fitBounds(bounds, {padding: [30, 30], maxZoom: 12});
+    if (!background && bounds?.isValid()) map.fitBounds(bounds, {padding: [30, 30], maxZoom: 12});
     byId('previous').disabled = !offset;
     byId('next').disabled = offset + data.limit >= data.total;
     byId('page-nav').hidden = data.total <= data.limit;
@@ -109,10 +118,16 @@ async function refresh(offset = 0) {
     byId('next').onclick = () => refresh(pageOffset + data.limit);
   } catch (error) {
     if (error.name === 'AbortError') return;
+    if (background && renderedSnapshot) {
+      byId('freshness').textContent = 'Refresh delayed · Showing the last loaded snapshot';
+      return;
+    }
     byId('result-count').textContent = 'Incidents unavailable. Please try again.';
     byId('mode').textContent = 'Data unavailable';
     byId('freshness').textContent = 'The latest request did not succeed.';
     byId('provider-link').hidden = true;
+  } finally {
+    if (controller === pending) pending = undefined;
   }
 }
 
@@ -126,3 +141,7 @@ byId('filters').addEventListener('submit', event => {
 });
 initializeMap();
 refresh();
+
+window.setInterval(() => {
+  if (!document.hidden) refresh(pageOffset, true);
+}, 120000);
