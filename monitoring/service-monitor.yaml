@@ -1,0 +1,15 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: traffic-api
+  namespace: monitoring
+  labels: {release: monitoring}
+spec:
+  namespaceSelector:
+    matchNames: [traffic]
+  selector:
+    matchLabels: {app: traffic-api}
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

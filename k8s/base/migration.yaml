@@ -1,0 +1,30 @@
+apiVersion: batch/v1
+kind: Job
+metadata: {name: traffic-schema-v1}
+spec:
+  backoffLimit: 4
+  template:
+    metadata:
+      labels: {app: traffic-migrate}
+    spec:
+      serviceAccountName: traffic-migrate
+      restartPolicy: Never
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001}
+      containers:
+        - name: migrate
+          image: traffic-api:review
+          command: [python, -m, db.bootstrap]
+          env:
+            - name: MIGRATION_DATABASE_URL
+              valueFrom:
+                secretKeyRef: {name: traffic-secrets, key: ownerDatabaseUrl}
+            - name: READER_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: traffic-secrets, key: readerPassword}
+            - name: WRITER_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: traffic-secrets, key: writerPassword}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: 250m, memory: 256Mi}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}

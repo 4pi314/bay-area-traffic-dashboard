@@ -45,12 +45,16 @@ def create_app(mode: str | None = None, repository=None) -> FastAPI:
     @app.middleware("http")
     async def observe(request, call_next):
         started = time.monotonic()
-        response = await call_next(request)
-        route = getattr(request.scope.get("route"), "path", "unmatched")
-        if route != "/metrics":
-            metrics.requests.labels(request.method, route, str(response.status_code)).inc()
-            metrics.latency.labels(request.method, route).observe(time.monotonic()-started)
-        return response
+        status = 500
+        try:
+            response = await call_next(request)
+            status = response.status_code
+            return response
+        finally:
+            route = getattr(request.scope.get("route"), "path", "unmatched")
+            if route != "/metrics":
+                metrics.requests.labels(request.method, route, str(status)).inc()
+                metrics.latency.labels(request.method, route).observe(time.monotonic()-started)
 
     def filters(
         road: Annotated[str | None, Query(max_length=80)] = None,
@@ -88,6 +92,18 @@ def create_app(mode: str | None = None, repository=None) -> FastAPI:
 
     @app.get("/metrics", include_in_schema=False)
     def prometheus_metrics():
+        if mode == "live" and repo is not None:
+            try:
+                state = repo.monitoring()
+                if state:
+                    metrics.fetched_at = state["fetched_at"].timestamp() if state["fetched_at"] else None
+                    metrics.budget.set(state["attempts"])
+                    metrics.collection_success.set(state["last_outcome"] == "success")
+                    metrics.storage_up.set(1)
+                else:
+                    metrics.storage_up.set(0)
+            except Exception:
+                metrics.storage_up.set(0)
         return Response(generate_latest(metrics.registry), headers={"Content-Type": CONTENT_TYPE_LATEST})
 
     @app.get("/api/incidents", response_model=IncidentList)

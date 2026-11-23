@@ -1,0 +1,20 @@
+# Helm release traefik, namespace ingress-system. Record exact chart version.
+providers:
+  kubernetesIngress:
+    enabled: true
+  kubernetesCRD:
+    enabled: false
+ingressClass:
+  enabled: true
+  isDefaultClass: false
+  name: traefik
+service:
+  type: LoadBalancer
+ports:
+  # Enable HTTP -> HTTPS redirection only after the production certificate is ready.
+  # Keep the HTTP-01 solver reachable during initial issuance.
+  websecure:
+    port: 8443
+logs:
+  general: {level: ERROR}
+  access: {enabled: false}

@@ -59,6 +59,14 @@ class PostgresRepository:
                 stale=datetime.now(timezone.utc)-row["fetched_at"] > timedelta(minutes=10),
             ), [Incident.model_validate(item["data"]) for item in items]
 
+    def monitoring(self):
+        with connect(self.dsn) as conn:
+            row = conn.execute("""SELECT s.fetched_at,c.last_outcome,
+                (SELECT count(*) FROM request_attempts WHERE attempted_at > clock_timestamp()-interval '1 hour') AS attempts
+                FROM collection_state c LEFT JOIN snapshots s ON s.id=c.active_snapshot_id
+                WHERE c.singleton=1""").fetchone()
+            return row
+
 
 class CollectorStore:
     def __init__(self, dsn):

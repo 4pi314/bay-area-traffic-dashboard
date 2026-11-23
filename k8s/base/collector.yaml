@@ -1,0 +1,36 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: traffic-collector}
+spec:
+  schedule: '*/2 * * * *'
+  timeZone: Etc/UTC
+  suspend: true # Enable only after token, schema and first controlled collection are verified.
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 60
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0 # HTTP retry and provider accounting happen inside the collector.
+      activeDeadlineSeconds: 110
+      template:
+        metadata:
+          labels: {app: traffic-collector}
+        spec:
+          serviceAccountName: traffic-collector
+          restartPolicy: Never
+          securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001}
+          containers:
+            - name: collector
+              image: traffic-collector:review
+              env:
+                - name: COLLECTOR_DATABASE_URL
+                  valueFrom:
+                    secretKeyRef: {name: traffic-secrets, key: collectorDatabaseUrl}
+                - name: SF511_API_TOKEN
+                  valueFrom:
+                    secretKeyRef: {name: traffic-secrets, key: apiToken}
+              resources:
+                requests: {cpu: 100m, memory: 128Mi}
+                limits: {cpu: 500m, memory: 384Mi}
+              securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}

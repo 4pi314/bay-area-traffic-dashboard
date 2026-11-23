@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: traffic-api
+  annotations:
+    description: Stateless traffic API serving an atomically published PostgreSQL snapshot
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: traffic-api}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  template:
+    metadata:
+      labels: {app: traffic-api}
+      annotations: {project: CS571}
+    spec:
+      serviceAccountName: traffic-api
+      terminationGracePeriodSeconds: 30
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app: traffic-api}
+      containers:
+        - name: api
+          image: traffic-api:review
+          env:
+            - {name: DATA_MODE, value: live}
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef: {name: traffic-secrets, key: apiDatabaseUrl}
+          ports: [{name: http, containerPort: 8000}]
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 384Mi}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            initialDelaySeconds: 10
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: traffic-api
+  labels: {app: traffic-api}
+spec:
+  selector: {app: traffic-api}
+  ports: [{name: http, port: 80, targetPort: http}]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: {name: traffic-api}
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: traffic-api}
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 60}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: traffic-api}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: traffic-api}

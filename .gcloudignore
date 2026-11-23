@@ -1,0 +1,14 @@
+.gcloudignore
+.git
+.venv
+__pycache__
+.env
+.env.*
+*.env
+*.dump
+*.pem
+*.key
+credentials*.json
+service-account*.json
+test-artifacts
+benchmark-output
