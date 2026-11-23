@@ -40,3 +40,7 @@ Confirm the latest CI result and review the PR, add confirmed collaborators, agr
 ## GCP access and credit update
 
 Alaa reports approximately $250 in available free credits and authorizes using them for the class deployment. The assistant's browser could not open Google Cloud Console (Site Unavailable after one reload), so no billing status or balance was independently verified and no GCP resources were created. scripts/provision-demo.sh, deploy-base.sh and check-live-collector.sh plus docs/cloud-shell-next.md provide the continuation in the user's own authenticated Cloud Shell. The infrastructure plan prints locally and all three scripts pass bash syntax checks; actual cloud execution remains unverified.
+
+## Map and cloud handoff · November 22 Pacific
+
+Alaa’s Cloud Shell screenshots show a successful two-image Cloud Build, two ready GKE nodes, two running API pods, a running database, and a seeded dashboard rendering five synthetic incidents with map tiles on port 8000. BJ owns performance testing and autoscaling evidence (issue #2). The new map defaults to USDA/USGS aerial imagery, provides street view and links mapped records to their locations. The publish scripts target the existing deployment. Live collection, trusted public HTTPS and performance results still need operator evidence.

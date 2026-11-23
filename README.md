@@ -13,7 +13,7 @@ A cloud-native Bay Area traffic incident dashboard using FastAPI, PostgreSQL and
 - API and collector Dockerfiles, local Compose setup, CI tests against real PostgreSQL and Docker builds.
 - Reviewable GKE manifests, HPA, probes, PDB, NetworkPolicies, Ingress/TLS templates, monitoring dashboard and Locust workload.
 
-**Not yet completed:** authenticated 511 verification, GCP provisioning/deployment, hostname/certificate issuance, cluster recovery/HPA demonstrations and measured load benchmarks. Demo fixtures never claim to be live incidents. The single database remains an availability limitation.
+**Not yet completed:** authenticated 511 verification, public hostname/certificate issuance, cluster recovery/HPA demonstrations and measured load benchmarks. Demo fixtures never claim to be live incidents. The single database remains an availability limitation.
 
 ## Start locally
 
@@ -37,7 +37,7 @@ python -m unittest discover -s tests -v
 
 Real PostgreSQL tests require TEST_DATABASE_URL naming a disposable database ending in _test. They explicitly skip without it. GitHub Actions supplies that service. Follow [the runbook](docs/runbook.md) for Compose, controlled live collection and GKE preparation.
 
-For the current cloud-console access limitation, follow [Cloud Shell next steps](docs/cloud-shell-next.md). The provisioning/deployment scripts are reviewable and syntax-checked; no GCP execution or live data success is claimed.
+For the current cloud-console access limitation, follow [Cloud Shell next steps](docs/cloud-shell-next.md). Alaa verified the GKE demo in Cloud Shell with five synthetic incidents. For the map update, live collector and public HTTPS endpoints, follow [Publish the map update](docs/runbook.md#publish-the-map-update-and-get-shareable-links).
 
 ## Collaboration and secrets
 

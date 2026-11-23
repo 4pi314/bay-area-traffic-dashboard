@@ -9,7 +9,7 @@
   <script defer src="/static/dashboard.js"></script>
 </head>
 <body>
-  <header><p class="eyebrow">CS571 / CLOUD COMPUTING</p><h1>Bay Area Traffic</h1><p>Traffic incidents, road works and closures in one view.</p></header>
+  <header><div><h1>Bay Area Traffic</h1><p>Reported incidents, road works and closures</p></div><nav aria-label="Dashboard data"><a id="data-link" href="/api/incidents">Incidents JSON ↗</a><a href="/api/summary">Summary JSON ↗</a></nav></header>
   <main>
     <section class="notice" aria-label="Data source"><strong id="mode">Loading source…</strong><p id="freshness" role="status" aria-live="polite"></p><a id="provider-link" href="https://511.org" hidden>Data provided by 511.org</a></section>
     <form id="filters" aria-label="Incident filters">
@@ -19,7 +19,18 @@
       <button type="submit">Apply filters</button>
     </form>
     <p id="result-count" role="status" aria-live="polite"></p>
-    <div class="workspace"><section aria-label="Incident map"><div id="map"></div><p id="map-note">Loading map…</p></section><section aria-label="Incident list"><ul id="incidents"></ul></section></div>
+    <div class="workspace">
+      <section aria-label="Incident map"><div id="map-panel">
+        <div class="map-bar"><h2>Incident map</h2><div role="group" aria-label="Base map">
+          <button id="aerial" aria-pressed="true">Aerial</button><button id="streets" aria-pressed="false">Streets</button>
+        </div></div>
+        <div id="map"></div>
+        <div class="legend" aria-label="Incident symbols"><span>× Collision</span><span>− Closure</span><span>▲ Construction</span><span>• Other</span></div>
+      </div><p id="map-note" role="status"></p></section>
+      <section aria-label="Incident list"><ul id="incidents"></ul>
+        <nav id="page-nav" aria-label="Incident pages" hidden><button id="previous">Previous</button><button id="next">Next</button></nav>
+      </section>
+    </div>
   </main>
   <footer>CS571 course project. Synthetic incidents are examples, not driving guidance. Traffic data source: <a href="https://511.org/open-data/traffic">511 SF Bay</a>.</footer>
 </body>

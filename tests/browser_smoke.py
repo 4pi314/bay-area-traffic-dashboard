@@ -38,6 +38,29 @@ def main():
         assert road and kind and road['y']+road['height'] <= kind['y'], 'Mobile filters overlap'
         page.screenshot(path=str(out/"dashboard-mobile.png"), full_page=True)
         assert not errors, errors
+        # Load the pinned Leaflet distribution from the CI runner. Substitute a
+        # transparent tile so interaction tests never consume a map provider quota.
+        leaflet_dir = Path(os.environ["LEAFLET_DIST"])
+        map_page = browser.new_page(viewport={"width": 1280, "height": 840})
+        map_page.on("pageerror", lambda error: errors.append(str(error)))
+        map_page.route("https://unpkg.com/**/leaflet.js", lambda route: route.fulfill(
+            path=str(leaflet_dir / "leaflet.js"), content_type="application/javascript"))
+        map_page.route("https://unpkg.com/**/leaflet.css", lambda route: route.fulfill(
+            path=str(leaflet_dir / "leaflet.css"), content_type="text/css"))
+        tile = '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>'
+        for pattern in ["https://basemap.nationalmap.gov/**", "https://tile.openstreetmap.org/**"]:
+            map_page.route(pattern, lambda route: route.fulfill(body=tile, content_type="image/svg+xml"))
+        map_page.goto(os.environ.get("APP_URL", "http://127.0.0.1:8000"))
+        map_page.get_by_text("Showing 5 of 5 matching incidents").wait_for()
+        assert map_page.locator(".incident-marker").count() > 0
+        map_page.locator('#map img[src*="USGSImageryOnly"]').first.wait_for()
+        map_page.get_by_role("button", name="Streets").click()
+        map_page.locator('#map img[src*="tile.openstreetmap.org"]').first.wait_for()
+        map_page.locator(".incident-link").first.click()
+        assert map_page.locator(".leaflet-popup-content").inner_text()
+        map_page.get_by_role("button", name="Aerial").click()
+        assert map_page.locator("#aerial").get_attribute("aria-pressed") == "true"
+        assert not errors, errors
         browser.close()
     print(json.dumps({"browser_smoke": "passed", "checks": ["demo label", "CDN failure fallback", "filters", "empty results", "mobile overflow", "no JS errors"]}))
 

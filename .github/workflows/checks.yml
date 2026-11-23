@@ -31,7 +31,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m unittest discover -s tests -v
-      - run: bash -n scripts/provision-demo.sh scripts/deploy-base.sh scripts/check-live-collector.sh
+      - run: for script in scripts/*.sh; do bash -n "$script" || exit 1; done
       - uses: azure/setup-kubectl@v4
         with:
           version: v1.35.0
@@ -53,7 +53,8 @@ jobs:
       - name: Browser smoke check
         run: |
           python -m pip install -r requirements-browser.txt
-          python tests/browser_smoke.py
+          npm install --prefix "$RUNNER_TEMP/map-test" --ignore-scripts --no-audit --no-fund leaflet@1.9.4
+          LEAFLET_DIST="$RUNNER_TEMP/map-test/node_modules/leaflet/dist" python tests/browser_smoke.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
