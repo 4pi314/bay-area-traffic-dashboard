@@ -55,3 +55,15 @@ The required result is billingEnabled: false. The operator supplied the required
 ## Group handoff
 
 The core technical build is approximately 80% complete as a subjective planning estimate. There is no verified 80% score or weighted final-deliverable completion calculation. See docs/requirements.md for evidence and remaining work, and docs/group-update.md for the copyable message. BJ retains performance/HPA ownership; the Omar/Abdoulie split in that message is a proposal awaiting their confirmation.
+
+## Lighter pause for a future short break
+
+Alaa asked about pausing compute instead of disabling project billing next time. For a short break, offer a compute pause with residual charges explained before choosing a full billing stop. This does not alter the current confirmed billing-disabled state.
+
+For this GKE Standard deployment, a future reviewed pause should suspend the collector and allow active writes to finish, retain an off-cloud backup, record the current node-pool/autoscaler settings, prevent node autoscaling from recreating compute during the break, and resize every application node pool to zero through GKE. Stop the separate bay-traffic-admin Compute Engine VM. Keep the cluster objects and PostgreSQL persistent disk. Scaling API pods alone does not stop worker-node charges. Managed GKE worker nodes should be managed through the node pool, not treated as independent standalone VMs.
+
+This saves worker/admin compute cost but can still incur persistent-disk, registry/object-storage, load-balancer/IP and applicable cluster charges. Review actual residual resources and prices at the time. Keeping the load balancer generally makes resumption simpler; removing it reduces ongoing networking cost but can require a new address/hostname and TLS setup.
+
+To resume this lighter pause, restore the recorded node counts/autoscaler settings and required admin VM, verify database/API readiness and monitoring, then validate one controlled collection before resuming the collector schedule. Ephemeral monitoring history may not survive node removal. A pause/resume script has not yet been implemented or tested. No billing reactivation is performed by this guidance.
+
+References: https://docs.cloud.google.com/kubernetes-engine/docs/how-to/managing-clusters and https://docs.cloud.google.com/compute/docs/instances/stop-start-instance .
