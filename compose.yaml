@@ -1,0 +1,50 @@
+# Local development only. Database is bound to localhost, never a public interface.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: traffic
+      POSTGRES_USER: traffic
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in ignored .env}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["traffic-db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U traffic -d traffic"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  migrate:
+    build: .
+    command: ["python", "-m", "db.migrate"]
+    environment:
+      MIGRATION_DATABASE_URL: postgresql://traffic:${POSTGRES_PASSWORD:?Set password}@db:5432/traffic
+    depends_on:
+      db: {condition: service_healthy}
+  api:
+    build: .
+    environment:
+      DATA_MODE: live
+      DATABASE_URL: postgresql://traffic:${POSTGRES_PASSWORD:?Set password}@db:5432/traffic
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+  seed-demo:
+    build: .
+    command: ["python", "-m", "db.seed_demo"]
+    profiles: [tools]
+    environment:
+      COLLECTOR_DATABASE_URL: postgresql://traffic:${POSTGRES_PASSWORD:?Set password}@db:5432/traffic
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+  collector:
+    build:
+      context: .
+      dockerfile: Dockerfile.collector
+    profiles: [tools]
+    environment:
+      SF511_API_TOKEN: ${SF511_API_TOKEN:-}
+      COLLECTOR_DATABASE_URL: postgresql://traffic:${POSTGRES_PASSWORD:?Set password}@db:5432/traffic
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+volumes:
+  traffic-db:

@@ -25,7 +25,8 @@ async function refresh(event) {
     if (!response.ok) throw new Error('Request failed');
     const data = await response.json();
     $('mode').textContent = data.meta.mode === 'demo' ? 'DEMO — synthetic incidents, not live 511 data' : data.meta.source;
-    $('freshness').textContent = `${data.meta.stale ? 'STALE snapshot' : 'Current snapshot'} · Fetched ${new Date(data.meta.fetched_at).toLocaleString()} · ${data.meta.snapshot_id}`;
+    $('provider-link').hidden = data.meta.mode !== 'live';
+    $('freshness').textContent = `${data.meta.stale ? 'STALE snapshot' : 'Current snapshot'} · Fetched ${new Date(data.meta.fetched_at).toLocaleString()} · Collection: ${data.meta.collection_outcome} · ${data.meta.snapshot_id}`;
     $('result-count').textContent = data.total ? `Showing ${data.items.length} of ${data.total} matching incidents` : 'No incidents match these filters.';
     for (const incident of data.items) {
       const row = document.createElement('li');
@@ -42,6 +43,7 @@ async function refresh(event) {
     if (error.name !== 'AbortError') {
       $('result-count').textContent = 'Incidents unavailable. Please try again.';
       $('mode').textContent = 'Data unavailable'; $('freshness').textContent = 'The latest request did not succeed.';
+      $('provider-link').hidden = true;
     }
   } finally { if (pending === controller) button.disabled = false; }
 }

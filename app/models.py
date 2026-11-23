@@ -1,11 +1,11 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, Field
 
 
 IncidentType = Literal["collision", "closure", "construction", "other"]
-Severity = Literal["minor", "moderate", "major", "unknown"]
+Severity = Literal["minor", "moderate", "major", "severe", "unknown"]
 
 
 class Incident(BaseModel):
@@ -16,15 +16,16 @@ class Incident(BaseModel):
     headline: str
     latitude: float | None = Field(default=None, ge=-90, le=90)
     longitude: float | None = Field(default=None, ge=-180, le=180)
-    source_updated_at: datetime | None = None
+    source_updated_at: AwareDatetime | None = None
 
 
 class SnapshotMeta(BaseModel):
     mode: Literal["demo", "live"]
     source: str
     snapshot_id: str
-    fetched_at: datetime
+    fetched_at: AwareDatetime
     stale: bool
+    collection_outcome: str = "demo"
 
 
 class IncidentList(BaseModel):

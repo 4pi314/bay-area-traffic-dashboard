@@ -11,11 +11,11 @@
 <body>
   <header><p class="eyebrow">CS571 / CLOUD COMPUTING</p><h1>Bay Area Traffic</h1><p>Traffic incidents, road works and closures in one view.</p></header>
   <main>
-    <section class="notice" aria-label="Data source"><strong id="mode">Loading source…</strong><p id="freshness" role="status" aria-live="polite"></p></section>
+    <section class="notice" aria-label="Data source"><strong id="mode">Loading source…</strong><p id="freshness" role="status" aria-live="polite"></p><a id="provider-link" href="https://511.org" hidden>Data provided by 511.org</a></section>
     <form id="filters" aria-label="Incident filters">
       <label>Road<input name="road" placeholder="e.g. US-101" maxlength="80"></label>
       <label>Type<select name="type"><option value="">All types</option><option>collision</option><option>closure</option><option>construction</option><option>other</option></select></label>
-      <label>Severity<select name="severity"><option value="">All levels</option><option>minor</option><option>moderate</option><option>major</option><option>unknown</option></select></label>
+      <label>Severity<select name="severity"><option value="">All levels</option><option>minor</option><option>moderate</option><option>major</option><option>severe</option><option>unknown</option></select></label>
       <button type="submit">Apply filters</button>
     </form>
     <p id="result-count" role="status" aria-live="polite"></p>

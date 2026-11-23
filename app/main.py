@@ -1,29 +1,56 @@
 import os
+import time
 from collections import Counter
 from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
+from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
+from dotenv import load_dotenv
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from app.models import IncidentDetail, IncidentList, IncidentType, Severity, Summary
 from app.repository import DemoRepository
+from app.metrics import Metrics
+from db.store import NoSnapshot, PostgresRepository
+
+load_dotenv()
 
 
-def create_app(mode: str | None = None) -> FastAPI:
+def create_app(mode: str | None = None, repository=None) -> FastAPI:
     mode = mode if mode is not None else os.environ.get("DATA_MODE", "demo")
     if mode not in {"demo", "live"}:
         raise ValueError("DATA_MODE must be demo or live")
     app = FastAPI(title="Bay Area Traffic Dashboard", version="0.1.0")
-    repo = DemoRepository() if mode == "demo" else None
+    dsn = os.environ.get("DATABASE_URL")
+    repo = repository if repository is not None else DemoRepository() if mode == "demo" else PostgresRepository(dsn) if dsn else None
+    metrics = Metrics()
     static = Path(__file__).with_name("static")
     app.mount("/static", StaticFiles(directory=static), name="static")
 
     def get_snapshot():
         if repo is None:
-            raise HTTPException(503, "Live data integration is not implemented in this starter")
-        return repo.snapshot()
+            raise HTTPException(503, "Live database integration not configured")
+        try:
+            meta, items = repo.snapshot()
+            metrics.fetched_at = meta.fetched_at.timestamp()
+            return meta, items
+        except NoSnapshot:
+            raise HTTPException(503, "No completed snapshot collected yet") from None
+        except Exception:
+            raise HTTPException(503, "Snapshot storage unavailable") from None
+
+    @app.middleware("http")
+    async def observe(request, call_next):
+        started = time.monotonic()
+        response = await call_next(request)
+        route = getattr(request.scope.get("route"), "path", "unmatched")
+        if route != "/metrics":
+            metrics.requests.labels(request.method, route, str(response.status_code)).inc()
+            metrics.latency.labels(request.method, route).observe(time.monotonic()-started)
+        return response
 
     def filters(
         road: Annotated[str | None, Query(max_length=80)] = None,
@@ -51,7 +78,17 @@ def create_app(mode: str | None = None) -> FastAPI:
     def ready():
         if repo is None:
             raise HTTPException(503, "Live database integration not configured")
-        return {"status": "ready", "mode": "demo", "database_connected": False}
+        if mode == "live":
+            try:
+                if not repo.ready():
+                    raise ValueError()
+            except Exception:
+                raise HTTPException(503, "Database/schema unavailable") from None
+        return {"status": "ready", "mode": mode, "database_connected": mode == "live"}
+
+    @app.get("/metrics", include_in_schema=False)
+    def prometheus_metrics():
+        return Response(generate_latest(metrics.registry), headers={"Content-Type": CONTENT_TYPE_LATEST})
 
     @app.get("/api/incidents", response_model=IncidentList)
     def incidents(

@@ -54,6 +54,15 @@ class APIContractTests(unittest.TestCase):
         self.assertIn("Bay Area Traffic", self.client.get("/").text)
         self.assertEqual(self.client.get("/readyz").json()["database_connected"], False)
 
+    def test_metrics_use_route_template_without_incident_ids(self):
+        self.client.get("/api/incidents/missing-public-id")
+        self.client.get("/api/incidents")
+        metrics = self.client.get("/metrics")
+        self.assertEqual(metrics.status_code, 200)
+        self.assertIn('route="/api/incidents/{incident_id}"', metrics.text)
+        self.assertNotIn("missing-public-id", metrics.text)
+        self.assertIn("traffic_snapshot_age_seconds", metrics.text)
+
 
 if __name__ == "__main__":
     unittest.main()
