@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bay Area Traffic Dashboard</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script defer src="/static/dashboard.js"></script>
+</head>
+<body>
+  <header><p class="eyebrow">CS571 / CLOUD COMPUTING</p><h1>Bay Area Traffic</h1><p>Traffic incidents, road works and closures in one view.</p></header>
+  <main>
+    <section class="notice" aria-label="Data source"><strong id="mode">Loading source…</strong><p id="freshness" role="status" aria-live="polite"></p></section>
+    <form id="filters" aria-label="Incident filters">
+      <label>Road<input name="road" placeholder="e.g. US-101" maxlength="80"></label>
+      <label>Type<select name="type"><option value="">All types</option><option>collision</option><option>closure</option><option>construction</option><option>other</option></select></label>
+      <label>Severity<select name="severity"><option value="">All levels</option><option>minor</option><option>moderate</option><option>major</option><option>unknown</option></select></label>
+      <button type="submit">Apply filters</button>
+    </form>
+    <p id="result-count" role="status" aria-live="polite"></p>
+    <div class="workspace"><section aria-label="Incident map"><div id="map"></div><p id="map-note">Loading map…</p></section><section aria-label="Incident list"><ul id="incidents"></ul></section></div>
+  </main>
+  <footer>Course project starter. Synthetic incidents are examples, not driving guidance. Planned live source: <a href="https://511.org/open-data/traffic">511 SF Bay</a>.</footer>
+</body>
+</html>
