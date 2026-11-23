@@ -41,3 +41,7 @@ This confirms API log ingestion and the displayed memory/database-connectivity g
 ## Single-pod recovery evidence
 
 The operator supplied a completed deletion/replacement test and 90 successful HTTP requests spanning 106 seconds. See [the recovery report](recovery/single-pod.md) and its transcribed response record. Both API pods were Ready at the final check. Rolling restart/version rollout, rollback and HPA scale-out remain pending.
+
+## Rolling restart evidence
+
+The restart completed, with 89 HTTP 200 responses and one five-second timeout in 90 sampled requests. Both replacement pods landed on one worker. The screenshot image(20261123-062540).png records the rollout and placement. See [the restart report](recovery/rolling-restart.md) and its response CSV. Timeout diagnosis, revised scheduling/draining if warranted, and a repeat availability check remain pending. This restart is separate from a new-image rollout or rollback.
