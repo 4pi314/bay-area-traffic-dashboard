@@ -37,6 +37,8 @@ python -m unittest discover -s tests -v
 
 Real PostgreSQL tests require TEST_DATABASE_URL naming a disposable database ending in _test. They explicitly skip without it. GitHub Actions supplies that service. Follow [the runbook](docs/runbook.md) for Compose, controlled live collection and GKE preparation.
 
+For the current cloud-console access limitation, follow [Cloud Shell next steps](docs/cloud-shell-next.md). The provisioning/deployment scripts are reviewable and syntax-checked; no GCP execution or live data success is claimed.
+
 ## Collaboration and secrets
 
 Read **AGENTS.md**, [team workflow](docs/team-workflow.md) and [API contract](docs/api-contract.md) before assigning AI-agent work. Claim a bounded task, use a separate branch/worktree and request teammate review.

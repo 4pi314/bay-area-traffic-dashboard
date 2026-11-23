@@ -7,7 +7,7 @@ Branch: feat/cloud-native-foundation
 PR: https://github.com/4pi314/bay-area-traffic-dashboard/pull/1
 Board: https://trello.com/b/Xdept39x/bay-area-traffic-dashboard-cs571
 
-No teammate identities have been assigned or invitations sent. The foundation is under review; main retains its initial README until human review/merge.
+No teammate identities have been assigned or invitations sent. The foundation PR is ready for review; main retains its initial README until human review/merge.
 
 ## Implemented
 
@@ -36,3 +36,7 @@ Local unit tests passed with seven database-dependent tests explicitly skipped b
 ## Next session
 
 Confirm the latest CI result and review the PR, add confirmed collaborators, agree remaining task owners, configure the token locally and run one controlled collection. Review GCP costs before any paid deployment.
+
+## GCP access and credit update
+
+Alaa reports approximately $250 in available free credits and authorizes using them for the class deployment. The assistant's browser could not open Google Cloud Console (Site Unavailable after one reload), so no billing status or balance was independently verified and no GCP resources were created. scripts/provision-demo.sh, deploy-base.sh and check-live-collector.sh plus docs/cloud-shell-next.md provide the continuation in the user's own authenticated Cloud Shell. The infrastructure plan prints locally and all three scripts pass bash syntax checks; actual cloud execution remains unverified.
