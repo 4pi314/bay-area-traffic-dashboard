@@ -9,7 +9,8 @@ ingressClass:
   isDefaultClass: false
   name: traefik
 service:
-  type: LoadBalancer
+  spec:
+    type: LoadBalancer
 ports:
   # Enable HTTP -> HTTPS redirection only after the production certificate is ready.
   # Keep the HTTP-01 solver reachable during initial issuance.
