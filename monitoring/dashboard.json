@@ -1,6 +1,6 @@
 {
   "uid": "bay-traffic",
-  "title": "Bay Area Traffic \u2014 Cloud Demo",
+  "title": "Bay Area Traffic — Cloud Demo",
   "schemaVersion": 39,
   "version": 1,
   "refresh": "15s",
@@ -91,7 +91,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(traffic_http_requests_total{route=~\"/api/.*\",status=~\"5..\"}[1m]))"
+          "expr": "sum(rate(traffic_http_requests_total{route=~\"/api/.*\",status=~\"5..\"}[1m])) or (0 * sum(rate(traffic_http_requests_total{route=~\"/api/.*\"}[1m])))"
         }
       ],
       "fieldConfig": {

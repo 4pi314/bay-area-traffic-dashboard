@@ -23,3 +23,11 @@ The screenshots support live integration, source attribution, API output and fre
 ## Next evidence
 
 Capture kubectl top nodes, the traffic-api HPA status and successful collector Jobs. Verify capacity before installing the prepared Prometheus/Grafana stack. Record metrics target health, the actual dashboard panels and sanitized Cloud Logging entries. BJ's performance work remains assigned through issue #2 and its Trello card.
+
+## Monitoring evidence captured November 22 at about 10:04 PM Pacific
+
+The later screenshots image(20261123-060354).png and image(20261123-060409).png show Grafana receiving API and Kubernetes metrics after the preview-origin correction. The displayed window contains sparse API requests and histogram-estimated p95 points near 50 ms. Snapshot age repeatedly resets on approximately a two-minute cycle, latest collection success remains 1, provider attempts in the rolling hour rise from about 19 to 25, available API replicas remain at 2, and observed API CPU usage is approximately 0.010–0.013 cores.
+
+The API errors panel is empty. The existing query selects 5xx-labelled counters, whose series may be absent before any observed error. A subsequent query update provides zero while ordinary API request samples exist. That display change requires updating the dashboard ConfigMap and checking Grafana.
+
+These screenshots establish telemetry under light usage. Benchmarks, scale-out and recovery measurements remain pending. Memory and storage panels are cut off and need separate evidence.
