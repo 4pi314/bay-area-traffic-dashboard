@@ -6,6 +6,7 @@ metadata:
     description: Stateless traffic API serving an atomically published PostgreSQL snapshot
 spec:
   replicas: 2
+  minReadySeconds: 5
   selector:
     matchLabels: {app: traffic-api}
   strategy:
@@ -17,17 +18,25 @@ spec:
       annotations: {project: CS571}
     spec:
       serviceAccountName: traffic-api
-      terminationGracePeriodSeconds: 30
+      terminationGracePeriodSeconds: 45
       securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001}
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
-          whenUnsatisfiable: ScheduleAnyway
+          minDomains: 2
+          whenUnsatisfiable: DoNotSchedule
           labelSelector:
             matchLabels: {app: traffic-api}
+          # Count each rollout revision independently of its predecessor.
+          matchLabelKeys: [pod-template-hash]
       containers:
         - name: api
           image: traffic-api:review
+          lifecycle:
+            preStop:
+              exec:
+                # Allow endpoint withdrawal before Uvicorn receives SIGTERM.
+                command: [python, -c, "import time; time.sleep(15)"]
           env:
             - {name: DATA_MODE, value: live}
             - name: DATABASE_URL

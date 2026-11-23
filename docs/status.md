@@ -56,3 +56,7 @@ Alaa reports approximately $250 in available free credits and authorizes using t
 ## Map and cloud handoff · November 22 Pacific
 
 Alaa’s Cloud Shell screenshots show a successful two-image Cloud Build, two ready GKE nodes, two running API pods, a running database, and a seeded dashboard rendering five synthetic incidents with map tiles on port 8000. BJ owns performance testing and autoscaling evidence (issue #2). The new map defaults to USDA/USGS aerial imagery, provides street view and links mapped records to their locations. The publish scripts target the existing deployment. Live collection, trusted public HTTPS and performance results still need operator evidence.
+
+## API rollout mitigation prepared
+
+Following the recorded restart timeout and same-worker placement, k8s/base/api.yaml now requires hostname spread independently for each pod-template-hash, with two minimum domains, five seconds of stable readiness, a 15-second preStop delay and a 45-second termination budget. The runbook explains the two-worker scheduling dependency and a staged repeat test. No public API contract or application image changes are included. Local YAML parsing and whitespace checks are the available preparation checks; GitHub CI and real-cluster server-side validation/application must be recorded separately. The timeout cause remains unconfirmed. Next, inspect the live settings, validate a targeted patch, complete the configuration rollout, then monitor a fresh restart.
