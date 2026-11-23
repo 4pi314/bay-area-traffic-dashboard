@@ -29,3 +29,5 @@ Provisioning enables the APIs and creates a zonal cluster, two GKE worker VMs, a
 1. Coordinate a single 511 collector across the team. Run `bash scripts/check-live-collector.sh` and enter the existing 511 token at the hidden prompt. Verify the collection and the API's live source and fetch timestamp. The periodic collector stays suspended until enabled explicitly.
 2. Run `bash scripts/publish-https.sh` to create the public load balancer and obtain a trusted certificate. Enter a certificate contact email. Save the public dashboard and API URLs printed after the HTTPS checks pass.
 3. Use the cached synthetic dataset for performance testing. Record autoscaling evidence separately from live-data validation. For monitoring and teardown, use [the runbook](runbook.md) with the personal project selected.
+
+If HTTPS setup pauses after Traefik installs, inspect `kubectl -n ingress-system describe service traefik`. The publisher waits up to five minutes for a public IP and prints the Service events on timeout. Once an IP is assigned, rerun the publisher in the same project.

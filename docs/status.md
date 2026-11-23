@@ -1,5 +1,9 @@
 # Handoff status — November 22, 2026
 
+## Public HTTPS handoff
+
+The personal cluster served a 511 snapshot with 18 incidents. The first publish attempt installed cert-manager and Traefik, then exited while the Service address was empty. The publisher now waits for GKE to assign the public IP. Trusted HTTPS and external API checks still require a successful run on that cluster.
+
 ## Personal project handoff
 
 The school project demonstrated a database-backed synthetic preview before billing was disabled. Follow [the Cloud Shell steps](cloud-shell-next.md) to recreate infrastructure and image builds under the personal project. Live 511 collection, trusted public HTTPS and scaling evidence still need verification there. The deployment scripts accept `TRAFFIC_PROJECT`. The base build uses Cloud Build for both images. The application API is unchanged.

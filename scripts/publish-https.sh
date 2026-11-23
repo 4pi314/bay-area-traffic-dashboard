@@ -11,6 +11,12 @@ helm upgrade --install cert-manager oci://quay.io/jetstack/charts/cert-manager \
   --version v1.21.3 -n cert-manager --create-namespace --set crds.enabled=true --wait --timeout 8m
 helm upgrade --install traefik traefik --repo https://traefik.github.io/charts \
   --version 42.4.0 -n ingress-system --create-namespace -f k8s/ingress/traefik-values.yaml --wait --timeout 8m
+echo 'Waiting up to five minutes for GKE to assign the Traefik public IP.'
+if ! kubectl -n ingress-system wait --for=jsonpath='{.status.loadBalancer.ingress[0].ip}' service/traefik --timeout=5m; then
+  kubectl -n ingress-system describe service traefik >&2
+  echo 'Check the Service events above. Once GKE assigns the public IP, rerun this script.' >&2
+  exit 1
+fi
 ip=$(kubectl -n ingress-system get service traefik -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
 python3 -c 'import ipaddress,sys; ip=ipaddress.IPv4Address(sys.argv[1]); sys.exit(0 if ip.is_global else "Waiting for a public IPv4 address")' "$ip"
 host="bay-traffic.${ip//./-}.sslip.io"
