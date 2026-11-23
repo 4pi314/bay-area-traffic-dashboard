@@ -2,7 +2,7 @@
 
 ## Current state
 
-Alaa requested a full stop to new project usage charges on November 22, 2026, Pacific. Backup creation/download and billing disablement have NOT yet been confirmed. Do not describe the deployment as offline or the project as unbilled until the operator supplies verification.
+Alaa supplied successful project billing-unlink output with billingEnabled false and an empty billing account association. The downloaded backup was uploaded and its expected contents inspected. The full retest CSV confirms 120/120 successful requests. The backup/download and billing-stop milestone is complete. See [the stop evidence](evidence/billing-stop.md). Reactivation and a real database restore remain untested.
 
 Personal project: project-779f06c2-8c83-42c2-adf. Cluster: bay-traffic-demo in us-central1-a. The school project had billing disabled earlier and is outside this operation. Keep the project itself and the Cloud Billing account. No deletion, closure or merge is part of this handoff.
 
@@ -37,7 +37,7 @@ gcloud billing projects describe project-779f06c2-8c83-42c2-adf \
   --format='yaml(projectId,billingAccountName,billingEnabled)'
 ```
 
-The required result is billingEnabled: false. Record actual output and timestamp. Scope is this project, not every project on the billing account. Previously accrued charges remain payable/credit-consuming. Do not mark the pause task complete before verification.
+The required result is billingEnabled: false. The operator supplied the required false result; see the stop evidence. Exact unlink timestamp was not included. Scope is this project, not every project on the billing account. Previously accrued charges remain payable/credit-consuming. Do not mark the pause task complete before verification.
 
 ## Resume checklist
 

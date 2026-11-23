@@ -12,7 +12,7 @@ Based on the supplied Group Project.pdf. Updated November 22, 2026, Pacific, usi
 | Ingress load balancing | Traefik Kubernetes Ingress + Service, evidence across replicas | Public routing works; requests-to-multiple-replicas evidence still pending |
 | Let's Encrypt TLS | DNS hostname, cert-manager certificate, HTTPS verification | Staging/production issuance and trusted public HTTPS verified by operator |
 | HPA | Requests/limits, metrics, 2–6 replicas, measured scale-out | 2–6 replica object and CPU metrics verified; load-triggered scale-out/scale-down not yet measured |
-| Database | PostgreSQL migrations, snapshot transactions, reader/writer roles | Schema/transaction/role CI checks and live shared DB verified; backup export and isolated restore pending |
+| Database | PostgreSQL migrations, snapshot transactions, reader/writer roles | Schema/transaction/role CI checks, live shared DB and off-cloud backup export verified; isolated restore pending |
 | Fault tolerance | Probes, rolling update, pod recovery and backup/restore evidence; stated DB limit | Single-pod recovery 90/90 sampled HTTP 200; improved restart 120 successes / 0 failures; new-image update/rollback and DB restore pending |
 | Monitoring | Prometheus + Grafana CPU/memory/latency/replica/data-age dashboards | Working Grafana metrics/screenshots verified; deploy/verify zero-error fallback and retain evidence |
 | Logging | Structured logs in Cloud Logging, redaction verified | API Cloud Logging verified; collector outcome evidence pending |
@@ -34,4 +34,4 @@ The separate independent HW5 requires five functional images collected from team
 
 ## Requested cloud pause
 
-Alaa requested stopping new project charges after a private backup/download. Execution is not yet confirmed. Follow [pause and resume](pause-resume.md); do not delete the project or assume resource preservation after disabling billing. Local work and reviews can continue while the endpoint is offline.
+Alaa supplied a downloaded backup and confirmed billingEnabled false. The archive's expected files/header and all 120 successful retest rows were inspected; database restoration and service reactivation remain pending. Follow [pause and resume](pause-resume.md); do not delete the project or assume resource preservation after disabling billing. Local work and reviews can continue while the endpoint is offline.

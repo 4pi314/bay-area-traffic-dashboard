@@ -136,3 +136,7 @@ The live inspection, server-side patch dry run and configuration rollout complet
 ## Requested billing stop and later resumption
 
 Use [the pause/resume handoff](pause-resume.md) and scripts/export-resume-backup.sh before unlinking the personal project from billing. Stop status is unconfirmed until the operator supplies billingEnabled false. Export/download first; some resources can be removed while billing is disabled. Re-enabling can require a rebuild and a changed hostname. Do not delete the project or close the account. Keep source review branches, screenshots, retest CSVs and the private off-cloud database backup. Export is not proof of a tested restore. The prepared group message is in [group-update.md](group-update.md).
+
+### Billing stop confirmed
+
+Alaa supplied billingEnabled false for the personal project and uploaded the off-cloud backup. The expected archive files/header were inspected, and the full retest CSV verifies 120/120 successful requests. The backup/billing-stop milestone is complete. Use [the stop evidence](evidence/billing-stop.md) and [the resume checklist](pause-resume.md) when work resumes. No live restore or reactivation has been performed.

@@ -35,3 +35,7 @@ The operator applied the reviewed targeted patch after a successful server-side 
 Retain [the initial restart result](rolling-restart.md), which recorded one timeout in 90 samples and same-worker placement. The clean retest supports this observed maintenance window. It does not establish the original timeout's cause, continuous availability between samples, a new-image update, rollback, multi-user benchmarks or HPA scale-out. Preserve/export the full CSV from Cloud Shell before teardown. BJ retains performance/HPA ownership.
 
 CI passed for the configuration commit 1b13257208e4ea598bc355b216dc09b64d08a8bc: https://github.com/4pi314/bay-area-traffic-dashboard/actions/runs/45124974429. This follow-up adds operator evidence only.
+
+## Full request CSV subsequently supplied
+
+The uploaded resume bundle contains the full monitor CSV. It was parsed and confirms 120 requests, all curl exit 0 / HTTP 200, from 2026-11-23T06:41:28Z through 06:43:51Z. The complete [request record](rolling-restart-retest-http.csv) is now copied into this repository. Earlier sections describe what was available at the time of the initial report. No extra latency/performance benchmark claim is made from these low-rate maintenance samples.
