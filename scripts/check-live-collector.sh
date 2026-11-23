@@ -2,7 +2,7 @@
 # Run locally in your authenticated Cloud Shell, never paste the token in chat.
 set +x
 set -euo pipefail
-expected=gke_bay-area-traffic-dashboard_us-central1-a_bay-traffic-demo
+expected="gke_${TRAFFIC_PROJECT:-bay-area-traffic-dashboard}_us-central1-a_bay-traffic-demo"
 [[ "$(kubectl config current-context)" == "$expected" ]] || { echo 'Unexpected kubectl context'; exit 1; }
 umask 077
 temp=$(mktemp)

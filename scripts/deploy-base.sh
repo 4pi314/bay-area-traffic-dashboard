@@ -3,21 +3,18 @@
 # Run from repository root in Cloud Shell. No 511 call is made by this script.
 set +x
 set -euo pipefail
-PROJECT=bay-area-traffic-dashboard
+PROJECT="${TRAFFIC_PROJECT:-bay-area-traffic-dashboard}"
 ZONE=us-central1-a
 CLUSTER=bay-traffic-demo
 REGISTRY="us-central1-docker.pkg.dev/${PROJECT}/traffic"
 VERSION="$(git rev-parse --short HEAD 2>/dev/null || date -u +%Y%m%d%H%M%S)"
-command -v docker >/dev/null
+[[ "$(gcloud config get-value project)" == "$PROJECT" ]] || { echo "Select $PROJECT in gcloud before continuing." >&2; exit 1; }
 command -v kubectl >/dev/null
 gcloud container clusters get-credentials "$CLUSTER" --zone="$ZONE" --project="$PROJECT"
 expected="gke_${PROJECT}_${ZONE}_${CLUSTER}"
 [[ "$(kubectl config current-context)" == "$expected" ]] || { echo 'Unexpected kubectl context'; exit 1; }
-gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
-docker build -t "$REGISTRY/api:$VERSION" .
-docker build -t "$REGISTRY/collector:$VERSION" -f Dockerfile.collector .
-docker push "$REGISTRY/api:$VERSION"
-docker push "$REGISTRY/collector:$VERSION"
+gcloud builds submit . --project="$PROJECT" --region=us-central1 \
+  --config=cloudbuild-demo.yaml --substitutions="_TAG=$VERSION"
 api_digest=$(gcloud artifacts docker images describe "$REGISTRY/api:$VERSION" --format='value(image_summary.digest)')
 collector_digest=$(gcloud artifacts docker images describe "$REGISTRY/collector:$VERSION" --format='value(image_summary.digest)')
 [[ "$api_digest" == sha256:* && "$collector_digest" == sha256:* ]] || { echo 'Image digest lookup failed'; exit 1; }

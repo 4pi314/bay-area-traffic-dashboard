@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Run in your own Google Cloud Shell. Default mode only prints the plan.
 set -euo pipefail
-PROJECT=bay-area-traffic-dashboard
+PROJECT="${TRAFFIC_PROJECT:-bay-area-traffic-dashboard}"
 REGION=us-central1
 ZONE=us-central1-a
 CLUSTER=bay-traffic-demo
 NODE_SA="traffic-gke-nodes@${PROJECT}.iam.gserviceaccount.com"
-cat <<'PLAN'
+cat <<PLAN
 Class-demo infrastructure plan:
-  Project: bay-area-traffic-dashboard
+  Project: $PROJECT
   Zonal GKE Standard cluster: bay-traffic-demo, us-central1-a
   Fixed worker pool: two e2-standard-2 nodes, 20GB standard boot disks each
   Dataplane V2, Workload Identity, workload logging/monitoring
@@ -25,12 +25,12 @@ if [[ "${1:---plan}" != --apply ]]; then
   exit 0
 fi
 command -v gcloud >/dev/null
+[[ "$(gcloud config get-value project)" == "$PROJECT" ]] || { echo "Select $PROJECT in gcloud before continuing." >&2; exit 1; }
 gcloud projects describe "$PROJECT" --format='value(projectId)' >/dev/null
 if [[ "$(gcloud billing projects describe "$PROJECT" --format='value(billingEnabled)')" != True ]]; then
   echo 'This project needs an active billing account with available credits. No resources created.' >&2
   exit 1
 fi
-gcloud config set project "$PROJECT"
 gcloud services enable compute.googleapis.com container.googleapis.com artifactregistry.googleapis.com \
   iam.googleapis.com logging.googleapis.com monitoring.googleapis.com cloudbuild.googleapis.com
 if ! gcloud artifacts repositories describe traffic --location="$REGION" >/dev/null 2>&1; then

@@ -1,5 +1,9 @@
 # Handoff status — November 22, 2026
 
+## Personal project handoff
+
+The school project demonstrated a database-backed synthetic preview before billing was disabled. Follow [the Cloud Shell steps](cloud-shell-next.md) to recreate infrastructure and image builds under the personal project. Live 511 collection, trusted public HTTPS and scaling evidence still need verification there. The deployment scripts accept `TRAFFIC_PROJECT`. The base build uses Cloud Build for both images. The application API is unchanged.
+
 ## Repository and review
 
 Private repo: https://github.com/4pi314/bay-area-traffic-dashboard

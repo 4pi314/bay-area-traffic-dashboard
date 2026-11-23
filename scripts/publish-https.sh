@@ -2,7 +2,7 @@
 # Rerun independently after a DNS or ACME delay without rebuilding the application.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-expected=gke_bay-area-traffic-dashboard_us-central1-a_bay-traffic-demo
+expected="gke_${TRAFFIC_PROJECT:-bay-area-traffic-dashboard}_us-central1-a_bay-traffic-demo"
 [[ "$(kubectl config current-context)" == "$expected" ]] || { echo 'Unexpected cluster'; exit 1; }
 kubectl -n traffic get service traffic-api >/dev/null
 read -r -p 'Contact email for the Let’s Encrypt certificate: ' email

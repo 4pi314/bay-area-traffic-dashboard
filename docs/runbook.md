@@ -1,6 +1,6 @@
 # Runbook — local integration and GCP deployment
 
-Status: code and templates are reviewable. GCP deployment, authenticated 511 access, certificates and load benchmarks have not been performed. Project ID supplied by Alaa: `bay-area-traffic-dashboard`.
+For a fresh GCP deployment, start with [the Cloud Shell instructions](cloud-shell-next.md). The school project has billing disabled. The personal deployment and public HTTPS endpoint require verification in Cloud Shell.
 
 ## Local demo and database integration
 
@@ -46,10 +46,10 @@ Enable the required APIs (Compute, GKE, Artifact Registry, Cloud Build, Logging,
 On the GCE build/admin VM or Cloud Shell, with authorized access to this project:
 
 ```sh
-gcloud config set project bay-area-traffic-dashboard
+gcloud config set project "${TRAFFIC_PROJECT:?Set TRAFFIC_PROJECT to the intended project ID first}"
 gcloud auth configure-docker us-central1-docker.pkg.dev
 # After an Artifact Registry Docker repository named traffic has been created:
-gcloud builds submit --tag us-central1-docker.pkg.dev/bay-area-traffic-dashboard/traffic/api:REPLACE_COMMIT .
+gcloud builds submit --tag "us-central1-docker.pkg.dev/$TRAFFIC_PROJECT/traffic/api:REPLACE_COMMIT" .
 # Collector image build can use Dockerfile.collector via Docker or a reviewed Cloud Build config.
 ```
 
