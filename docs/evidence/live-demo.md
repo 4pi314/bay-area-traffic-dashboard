@@ -45,3 +45,7 @@ The operator supplied a completed deletion/replacement test and 90 successful HT
 ## Rolling restart evidence
 
 The restart completed, with 89 HTTP 200 responses and one five-second timeout in 90 sampled requests. Both replacement pods landed on one worker. The screenshot image(20261123-062540).png records the rollout and placement. See [the restart report](recovery/rolling-restart.md) and its response CSV. Timeout diagnosis, revised scheduling/draining if warranted, and a repeat availability check remain pending. This restart is separate from a new-image rollout or rollback.
+
+## Successful rolling restart retest
+
+After the targeted placement/shutdown patch, Alaa supplied a completed restart with two Ready replacements on separate workers and monitor totals of 120 successes / 0 failures. Restart began at 06:41:38 UTC and follow-up checks finished at 06:42:11 UTC. See [the retest report](recovery/rolling-restart-retest.md). The full timing CSV remains in the operator's Cloud Shell and has not been copied into this repository. The initial failed run is retained; root cause remains unconfirmed. Versioned image update/rollback, HPA/load benchmarks and database recovery remain pending.

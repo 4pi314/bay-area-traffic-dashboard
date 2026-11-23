@@ -16,6 +16,10 @@ Alaa supplied Cloud Shell output and the screenshot image(20261123-062540).png i
 
 The Deployment controller completed the restart, but the sampled availability check recorded a failure. The exact cause of that timeout is not established by these outputs. Root-cause diagnosis needs cluster events, live Deployment settings and relevant API/ingress logs. A transient client/network issue or request draining during pod termination are possible explanations, not findings.
 
-The repository's current API manifest uses a preferred topology spread constraint (ScheduleAnyway), so it permits co-location. Verify the live template before changing scheduling. The final placement reduces API resilience to loss of that worker.
+At the time of this initial run, the API manifest used a preferred topology spread constraint (ScheduleAnyway), allowing co-location. The operator later confirmed the live template matched it. That placement reduced API resilience to loss of the worker. A subsequent configuration change and repeat test are recorded separately.
 
 This was a restart of the existing application image. It does not demonstrate deployment of a new image, rollback, HPA scale-out or multi-user performance. Preserve the previous single-pod recovery result separately. Fix and repeat the rollout availability check before presenting this as a successful availability demonstration.
+
+## Follow-up
+
+The operator applied stricter per-revision hostname spread and a shutdown delay, then completed [a successful monitored retest](rolling-restart-retest.md) with 120 successes and zero failures. The initial timeout remains part of the record. Its cause is unconfirmed.
