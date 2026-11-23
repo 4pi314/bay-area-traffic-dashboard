@@ -132,3 +132,7 @@ References: [Kubernetes topology spread](https://kubernetes.io/docs/concepts/sch
 ### Operator retest completed
 
 The live inspection, server-side patch dry run and configuration rollout completed. A subsequent monitored restart reported success with two Ready replacements on separate workers and 120 successful sampled requests / zero failures. See [the operator retest report](evidence/recovery/rolling-restart-retest.md) for timestamps, pod identities, CSV location and limitations. The initial timeout remains unexplained. Keep these configuration changes when updating the API image; reapplying manifests from the old Cloud Shell source checkout can revert them. The full CSV still needs export from Cloud Shell for the final evidence package.
+
+## Requested billing stop and later resumption
+
+Use [the pause/resume handoff](pause-resume.md) and scripts/export-resume-backup.sh before unlinking the personal project from billing. Stop status is unconfirmed until the operator supplies billingEnabled false. Export/download first; some resources can be removed while billing is disabled. Re-enabling can require a rebuild and a changed hostname. Do not delete the project or close the account. Keep source review branches, screenshots, retest CSVs and the private off-cloud database backup. Export is not proof of a tested restore. The prepared group message is in [group-update.md](group-update.md).
