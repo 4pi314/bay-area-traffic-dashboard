@@ -31,3 +31,9 @@ The later screenshots image(20261123-060354).png and image(20261123-060409).png 
 The API errors panel is empty. The existing query selects 5xx-labelled counters, whose series may be absent before any observed error. A subsequent query update provides zero while ordinary API request samples exist. That display change requires updating the dashboard ConfigMap and checking Grafana.
 
 These screenshots establish telemetry under light usage. Benchmarks, scale-out and recovery measurements remain pending. Memory and storage panels are cut off and need separate evidence.
+
+## Memory, storage and Cloud Logging evidence
+
+Alaa supplied image(20261123-061244).png and image(20261123-061303).png. One screenshot shows the lower Grafana panels with two available API replicas, approximately 87.5–88 MiB combined API memory, API CPU measurements and minimum storage connectivity fixed at 1. The Cloud Shell screenshot shows Cloud Logging entries for container api with HTTP 200 responses to /metrics, /readyz and /healthz around 2026-11-23T06:11:35Z through 06:11:49Z.
+
+This confirms API log ingestion and the displayed memory/database-connectivity gauges. Collector outcome entries have not been captured in the supplied Cloud Logging screenshot. Separate benchmark, pod-replacement and rolling-update evidence remains pending.
