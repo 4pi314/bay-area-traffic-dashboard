@@ -37,3 +37,7 @@ These screenshots establish telemetry under light usage. Benchmarks, scale-out a
 Alaa supplied image(20261123-061244).png and image(20261123-061303).png. One screenshot shows the lower Grafana panels with two available API replicas, approximately 87.5–88 MiB combined API memory, API CPU measurements and minimum storage connectivity fixed at 1. The Cloud Shell screenshot shows Cloud Logging entries for container api with HTTP 200 responses to /metrics, /readyz and /healthz around 2026-11-23T06:11:35Z through 06:11:49Z.
 
 This confirms API log ingestion and the displayed memory/database-connectivity gauges. Collector outcome entries have not been captured in the supplied Cloud Logging screenshot. Separate benchmark, pod-replacement and rolling-update evidence remains pending.
+
+## Single-pod recovery evidence
+
+The operator supplied a completed deletion/replacement test and 90 successful HTTP requests spanning 106 seconds. See [the recovery report](recovery/single-pod.md) and its transcribed response record. Both API pods were Ready at the final check. Rolling restart/version rollout, rollback and HPA scale-out remain pending.
