@@ -36,6 +36,8 @@ jobs:
         with:
           version: v1.35.0
       - run: kubectl kustomize k8s/base > /tmp/traffic-rendered.yaml
+      - name: Render the demo Ingress controller for GKE
+        run: helm template traefik traefik --repo https://traefik.github.io/charts --version 42.4.0 --kube-version 1.36.4 -n ingress-system -f k8s/ingress/traefik-values.yaml > /tmp/traffic-traefik.yaml
       - run: docker build -t bay-traffic-api:check .
       - run: docker build -t bay-traffic-collector:check -f Dockerfile.collector .
       - name: Container and database smoke check
