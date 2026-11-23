@@ -1,24 +1,38 @@
 # Handoff status — November 22, 2026
 
-## Completed in starter
+## Repository and review
 
-- Runnable synthetic-data FastAPI application, list/detail/summary contract, validated filters and pagination.
-- Dashboard HTML/CSS/JavaScript with incident map/list, explicit demo attribution, stale indicator and empty/error handling.
-- Seven API tests passed in the preparation environment, including fail-closed live mode and filter/summary consistency.
-- Non-root Dockerfile, ignored-secret examples, GitHub Actions check definition and PR template.
-- Shared AGENTS.md, architecture, workstream handoff and requirement/evidence checklist.
-- Trello board created with 16 cards; ownership remains unassigned.
+Private repo: https://github.com/4pi314/bay-area-traffic-dashboard
+Branch: feat/cloud-native-foundation
+PR: https://github.com/4pi314/bay-area-traffic-dashboard/pull/1
+Board: https://trello.com/b/Xdept39x/bay-area-traffic-dashboard-cs571
 
-## Not yet verified / not implemented
+No teammate identities have been assigned or invitations sent. The foundation is under review; main retains its initial README until human review/merge.
 
-- Private repository created: https://github.com/4pi314/bay-area-traffic-dashboard. Work is on feat/cloud-native-foundation for team review; no teammate invitations completed.
-- 511 token received by Alaa; not supplied to this app or tested here.
-- PostgreSQL, collector, Kubernetes manifests, monitoring, load tests and cloud deployment remain workstream tasks.
-- Docker is not available in the preparation environment; the image build is unverified.
-- Browser checks could not run: the installed Playwright browser was missing and system Chromium was blocked from starting by environment restrictions. Frontend visual verification remains a teammate task; API/static response tests passed.
-- GitHub Actions has not run in a repository. Benchmark numbers are targets, not measured results.
-- System design document prepared separately; submission to Canvas has not been performed.
+## Implemented
 
-## Next handoff
+Dashboard/API, synthetic fixtures, PostgreSQL snapshot repository and migrations, controlled demo seeding, reader/writer bootstrap, HTTPS Open511 collector, pagination safety, validation/deduplication, persistent quota/cooldown, process/readiness checks and Prometheus metrics.
 
-Create the private repository with an initial README and provide its URL. Commit the starter, add confirmed teammates, agree folder owners, then verify one real 511 request and database schema before parallel integration.
+API/collector Dockerfiles, Compose, GKE base manifests, Ingress/TLS templates, NetworkPolicies, monitoring values/ServiceMonitor/Grafana JSON and Locust workload are included. Configuration uses the supplied GCP Project ID bay-area-traffic-dashboard; no paid infrastructure has been created.
+
+## Verification evidence
+
+Initial database/collector commit 3fe6f00d19df1b2cfd512ebd71380a828b7ead29 passed all 26 tests in GitHub Actions with a real PostgreSQL service, including transaction rollback, collector lock and quota persistence. Both Docker image builds passed in that run:
+https://github.com/4pi314/bay-area-traffic-dashboard/actions/runs/45092779334
+
+Commit 8bd9149e75e5aaea36499c0f464df08cbea3b3af passed all 27 tests (including DB role isolation), Kustomize rendering, both image builds, API container plus PostgreSQL smoke, and headless Chrome checks for desktop/mobile, filters, empty states, CDN fallback and no JS errors. Map tiles themselves were deliberately excluded from deterministic CI. Workflow: https://github.com/4pi314/bay-area-traffic-dashboard/actions/runs/45093602486
+
+Local unit tests passed with seven database-dependent tests explicitly skipped because no local PostgreSQL server is installed. The real DB checks ran in CI, not locally. Documentation-only follow-ups record this evidence without repeating tests unnecessarily.
+
+## Still pending
+
+- Received 511 token remains with Alaa: no authenticated provider request performed here.
+- GCP billing/credit and spending-limit review, cluster/VM/registry creation, image deployment.
+- Public hostname, trusted TLS, monitored live cluster and HPA/fault recovery evidence.
+- Real benchmark runs and tuning; no achieved latency/throughput claims.
+- Teammate access, agreed ownership, review/merge and final report/demo.
+- System design prepared separately; Alaa reports it is done and will submit it.
+
+## Next session
+
+Confirm the latest CI result and review the PR, add confirmed collaborators, agree remaining task owners, configure the token locally and run one controlled collection. Review GCP costs before any paid deployment.

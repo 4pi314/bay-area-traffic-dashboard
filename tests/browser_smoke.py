@@ -33,6 +33,9 @@ def main():
         page.get_by_role("button", name="Apply filters").click()
         page.get_by_text("Showing 5 of 5 matching incidents").wait_for()
         assert not page.evaluate("document.documentElement.scrollWidth > innerWidth")
+        road = page.locator('input[name=road]').bounding_box()
+        kind = page.locator('select[name=type]').bounding_box()
+        assert road and kind and road['y']+road['height'] <= kind['y'], 'Mobile filters overlap'
         page.screenshot(path=str(out/"dashboard-mobile.png"), full_page=True)
         assert not errors, errors
         browser.close()

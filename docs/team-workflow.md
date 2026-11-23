@@ -2,6 +2,8 @@
 
 ## Four workstreams, owners to be agreed
 
+The foundation PR already implements the API, collector, PostgreSQL integration and deployment templates. Review the current status before assigning work; do not rebuild these independently. Remaining work includes live provider verification, GCP deployment, visual/map improvements, cluster validation, benchmarks and evidence/report preparation. Each contributor should take a bounded remaining task and own its documentation.
+
 | Workstream | Main files | Delivers |
 | --- | --- | --- |
 | Frontend | app/static/ | Map, filters, list, freshness and error/empty states |
@@ -13,7 +15,7 @@ Cloud work is substantial. Other contributors should help with tests and report 
 
 ## GitHub and Trello
 
-Create one private GitHub repository, initialized with a README. Add the starter files without overwriting unrelated content. Invite teammates using their confirmed GitHub usernames. Do not confuse a GitHub username with a Trello account; add Trello board members separately using confirmed identities.
+The private GitHub repository is https://github.com/4pi314/bay-area-traffic-dashboard and the foundation is in pull request #1. Invite teammates using their confirmed GitHub usernames. Do not confuse a GitHub username with a Trello account; add Trello board members separately using confirmed identities.
 
 Use Trello for task status: Start here, Ready, In progress, Review, Done. GitHub is the source of truth for code, interfaces, reviews and documentation. A card is done only after its PR is merged and its acceptance evidence is recorded. Avoid duplicating task state across another planning tool.
 

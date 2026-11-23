@@ -2,54 +2,51 @@
 
 CS571 • Fall 2026 • Alaa Alahmad, Omar Darboe, Abdoulie E Bah, Mamadou Jallow
 
-A cloud-native traffic incident dashboard for the San Francisco Bay Area. The planned live source is 511 SF Bay traffic events. The course focus is a reproducible Docker/GKE deployment, Ingress/TLS, autoscaling, fault recovery, monitoring and measured performance.
+A cloud-native Bay Area traffic incident dashboard using FastAPI, PostgreSQL and 511 SF Bay. The course deployment targets GCE/GKE, Artifact Registry, Kubernetes Ingress with Let's Encrypt, autoscaling, monitoring and measured performance.
 
-## Current status — starter, not the completed submission
+## Current implementation
 
-Working: FastAPI incident endpoints, validated filters and pagination, synthetic incident fixtures, responsive list/map interface, explicit data provenance, health endpoints and automated API tests. A Dockerfile and GitHub Actions test workflow are included.
+- Dashboard with incident map/list, filters, source attribution and data freshness.
+- API list/detail/summary endpoints, validation, pagination, health/readiness and Prometheus metrics.
+- PostgreSQL migrations, atomic snapshots, explicit synthetic seeding and separate reader/writer role setup.
+- HTTPS 511 collector: pagination validation, bounded retries, shared locking, rolling-hour request budget, persistent Retry-After cooldown and safe error output.
+- API and collector Dockerfiles, local Compose setup, CI tests against real PostgreSQL and Docker builds.
+- Reviewable GKE manifests, HPA, probes, PDB, NetworkPolicies, Ingress/TLS templates, monitoring dashboard and Locust workload.
 
-Still required: authenticated 511 verification, collector, PostgreSQL integration, GCE/GKE infrastructure, TLS, HPA, observability, benchmarks and final report. No cloud resources have been created. Docker builds have not been verified in the preparation environment. `DATA_MODE=live` deliberately returns unavailable until the real data integration is implemented; it never silently serves demo data.
+**Not yet completed:** authenticated 511 verification, GCP provisioning/deployment, hostname/certificate issuance, cluster recovery/HPA demonstrations and measured load benchmarks. Demo fixtures never claim to be live incidents. The single database remains an availability limitation.
 
-## Run locally
+## Start locally
 
-Use Python 3.12 or 3.13. From this folder:
+Use Python 3.12 or 3.13. Until the foundation PR is merged, clone its branch:
 
 ```sh
+git clone -b feat/cloud-native-foundation https://github.com/4pi314/bay-area-traffic-dashboard.git
+cd bay-area-traffic-dashboard
 python -m venv .venv
-# macOS/Linux:
-source .venv/bin/activate
-# Windows PowerShell instead: .venv\Scripts\Activate.ps1
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
 python -m uvicorn app.main:app --reload
 ```
 
-Open http://127.0.0.1:8000 and http://127.0.0.1:8000/docs. The demo needs no token. Leaflet and map tiles require internet access; the incident list still works if the map cannot load. The fixture timestamp is intentionally fixed, so the demo can correctly display stale data.
+Open http://127.0.0.1:8000 and http://127.0.0.1:8000/docs. Default demo mode needs no token or database. Map CDN/tile access needs internet; the incident list remains usable without it. Synthetic timestamps are fixed, so a stale label is expected.
 
 ```sh
 python -m unittest discover -s tests -v
 ```
 
-Optional Docker build, to verify on a machine with Docker:
+Real PostgreSQL tests require TEST_DATABASE_URL naming a disposable database ending in _test. They explicitly skip without it. GitHub Actions supplies that service. Follow [the runbook](docs/runbook.md) for Compose, controlled live collection and GKE preparation.
 
-```sh
-docker build -t bay-traffic:starter .
-docker run --rm -p 8000:8000 bay-traffic:starter
-```
+## Collaboration and secrets
 
-## Work together
+Read **AGENTS.md**, [team workflow](docs/team-workflow.md) and [API contract](docs/api-contract.md) before assigning AI-agent work. Claim a bounded task, use a separate branch/worktree and request teammate review.
 
-Read **AGENTS.md** before giving this project to an AI agent. Claim a Trello card, create a branch, work in the agreed folder and open a reviewed pull request. The team decides owners; names are not assigned automatically.
+- [Private repository](https://github.com/4pi314/bay-area-traffic-dashboard)
+- [Foundation pull request](https://github.com/4pi314/bay-area-traffic-dashboard/pull/1)
+- [Trello board](https://trello.com/b/Xdept39x/bay-area-traffic-dashboard-cs571)
+- System design: November 23, 2026, 11:59pm Pacific; final group project: November 30, 2026, 9:00pm Pacific.
+- GCP Project ID: bay-area-traffic-dashboard.
 
-- Board: https://trello.com/b/Xdept39x/bay-area-traffic-dashboard-cs571
-- System design deadline: November 23, 2026, 11:59pm Pacific.
-- Final group project deadline: November 30, 2026, 9:00pm Pacific.
-- Private repository: https://github.com/4pi314/bay-area-traffic-dashboard
-- Begin with [team workflow](docs/team-workflow.md), [API contract](docs/api-contract.md), [architecture](docs/architecture.md) and [requirements checklist](docs/requirements.md).
+Copy .env.example to an ignored .env locally. Never paste the 511 token into chats, GitHub, Trello, browser code or screenshots. Python entrypoints deliberately load local .env; container images do not contain it. Production configuration uses restricted Kubernetes Secrets and separate database roles.
 
-## Secrets
-
-Never commit the 511 token. Copy `.env.example` to `.env` only when implementing the collector; `.env` is ignored. This starter reads process environment variables and does not automatically load `.env`. The collector owner must implement deliberate configuration loading and test redaction. Do not place the token in browser JavaScript, API responses, screenshots, HTTP access logs or Trello cards. Cloud deployments will use Kubernetes Secrets with restricted access.
-
-## Academic integrity and evidence
-
-Every member must understand and be able to demonstrate their work, including AI-assisted changes. Keep sources, test commands, results and limitations in the PR and documentation. Do not invent live data, deployment screenshots or benchmark results. The separate independent Kubernetes HW5 has its own five-image requirement; this repository does not claim that the group project requires five application microservices.
+Every member must understand and demonstrate their contribution. Keep actual evidence separate from targets. See [requirements](docs/requirements.md), [architecture](docs/architecture.md), [status](docs/status.md) and [sources](docs/sources.md). The separate independent five-image HW5 is not the same submission as this group project.

@@ -1,10 +1,10 @@
-# API contract v0.1
+# API contract v0.2
 
-Keep this contract stable while frontend, backend and collector work separately. Read endpoints never call 511 directly. Until DB integration lands, only demo mode works. Live mode returns 503 deliberately.
+Keep this contract stable while frontend, backend and collector work separately. Read endpoints never call 511 directly. DATA_MODE=demo uses in-memory synthetic fixtures; DATA_MODE=live uses PostgreSQL. The response mode describes the stored snapshot, so an explicitly seeded synthetic database remains labelled demo. A missing DB or missing completed snapshot returns 503, never fixture fallback.
 
 ## Common metadata
 
-Every successful data response includes `meta`: `mode` (`demo` or `live`), `source` (display attribution), `snapshot_id` (string), `fetched_at` (timezone-aware ISO datetime) and `stale` (boolean, age over ten minutes). Demo uses a fixed synthetic snapshot and never claims provider provenance. Future live responses may add collection outcome fields without removing current fields.
+Every successful data response includes `meta`: `mode` (`demo` or `live`), `source` (display attribution), `snapshot_id` (string), `fetched_at` (timezone-aware ISO datetime), `stale` (boolean, age over ten minutes) and `collection_outcome` (latest collection outcome code). Demo never claims provider provenance. Version 0.2 adds the severe severity value to preserve the documented upstream category; this is reflected in the frontend and collector together.
 
 ## Endpoints
 
@@ -15,13 +15,13 @@ Every successful data response includes `meta`: `mode` (`demo` or `live`), `sour
 | GET /api/incidents/{id} | `{meta, item}`; 404 when absent in active snapshot |
 | GET /api/summary | `{meta, total, by_type, by_severity}` using same filters |
 | GET /healthz | Process liveness; `{status:"ok"}` |
-| GET /readyz | Demo ready explicitly says DB disconnected; final live readiness checks DB/schema |
+| GET /readyz | Demo explicitly says DB disconnected; database mode checks schema/tables and permits an initialized empty store |
 | GET /docs | Generated interactive API specification |
-| GET /metrics | Planned internal endpoint; not implemented or exposed by this starter |
+| GET /metrics | Internal Prometheus endpoint, excluded from public Ingress routes |
 
-List and summary filters: `road` (optional case-insensitive substring, max 80 characters), `type` (`collision`, `closure`, `construction`, `other`) and `severity` (`minor`, `moderate`, `major`, `unknown`). List pagination uses `limit` (1–200, default 100) and `offset` (>=0, default 0), after filtering, in public-ID order. Invalid input returns 422; offset beyond results returns an empty list with the correct total.
+List and summary filters: `road` (optional case-insensitive substring, max 80 characters), `type` (`collision`, `closure`, `construction`, `other`) and `severity` (`minor`, `moderate`, `major`, `severe`, `unknown`). List pagination uses `limit` (1–200, default 100) and `offset` (>=0, default 0), after filtering, in public-ID order. Invalid input returns 422; offset beyond results returns an empty list with the correct total.
 
-An incident has `id` (URL-safe public string), `road`, `type`, `severity`, `headline`, nullable `latitude` and `longitude`, and nullable `source_updated_at`. Coordinates use WGS84 degrees and are not required when unavailable. The final collector may retain full source geometry in PostgreSQL while exposing a representative map point; explain that transformation. Unknown upstream severity maps to `unknown`; normalization must be documented against verified source fields.
+An incident has `id` (URL-safe public string), `road`, `type`, `severity`, `headline`, nullable `latitude` and `longitude`, and nullable `source_updated_at`. Coordinates use WGS84 degrees; the collector validates supported source geometry and retains it in PostgreSQL while exposing its first coordinate as a representative map point. Unknown upstream severity maps to `unknown`. Authenticated provider compatibility still requires a real response check.
 
 Example demo metadata:
 

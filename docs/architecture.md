@@ -1,6 +1,6 @@
 # Architecture agreement
 
-Status: proposed deployment architecture; the current runnable starter is synthetic-only.
+Status: application, collector and PostgreSQL integration are implemented and tested; GCP deployment is proposed and has not been performed. Authenticated 511 verification remains pending.
 
 ## Request and data paths
 
@@ -12,19 +12,19 @@ The collector runs as a Kubernetes CronJob every two minutes. It alone calls 511
 
 | Component | Planned workload / storage | Current implementation |
 | --- | --- | --- |
-| Dashboard and API | Stateless Deployment + Service + HPA | Local demo implemented |
-| Collector | CronJob, Forbid overlapping executions plus database lock | To implement |
-| PostgreSQL | Single StatefulSet + persistent volume, migration Job | To implement |
-| Ingress / certificates | Traefik Ingress and cert-manager / Let's Encrypt | To implement |
-| Metrics | Prometheus and Grafana, restricted access | To implement |
-| Logs | Structured stdout and Google Cloud Logging | To implement |
-| Images | Versioned Docker images in Artifact Registry | Dockerfile supplied, build unverified |
+| Dashboard and API | Stateless Deployment + Service + HPA | Application tested; manifests rendered, cluster validation pending |
+| Collector | CronJob, Forbid overlapping executions plus database lock | Implemented with simulated-provider tests; live check pending |
+| PostgreSQL | Single StatefulSet + persistent volume, migration Job | Integration and role-isolation tests passed in CI |
+| Ingress / certificates | Traefik Ingress and cert-manager / Let's Encrypt | Templates provided; DNS and issuance pending |
+| Metrics | Prometheus and Grafana, restricted access | Metrics implemented; dashboard/monitoring configuration provided |
+| Logs | Fixed collector JSON outcomes and Google Cloud Logging | Safe outcome output implemented; cloud verification pending |
+| Images | Versioned Docker images in Artifact Registry | Both Docker images built in CI; registry push pending |
 
 Use Artifact Registry in place of the assignment's retired Container Registry. Use maintained Traefik rather than the retired community ingress-nginx controller. Preserve the required Kubernetes Ingress demonstration. Sources are in sources.md.
 
 ## Data and reliability
 
-Planned tables: snapshots; incidents keyed by snapshot and source event; collection_state with active snapshot and latest collection outcome; request_attempts for shared rolling-hour quota accounting. Schema implementation belongs to the database workstream. Public incident IDs must be URL-safe independently of provider IDs. Store source event IDs, optional source update times and validated GeoJSON. Missing source fields remain unknown, never inferred as measurements.
+Implemented tables: snapshots; incidents keyed by snapshot and source event; collection_state with active snapshot and latest collection outcome; request_attempts for shared rolling-hour quota accounting. Public IDs are SHA-256 hashes of source IDs with an ev- prefix. The database retains source IDs, optional source update times and validated geometry. The map point is the first coordinate of the source geometry, not a computed centroid. Missing severity remains unknown; generic incidents are not automatically classified as collisions.
 
 The 511 default limit is 60 requests per 3,600 seconds per token. Use an application budget of 45 total attempts in any rolling hour, including retries and pages. Count attempts before sending, under shared coordination, and honor Retry-After. At one request per run, the two-minute schedule consumes roughly 30/hour; a response needing multiple pages may exhaust the budget sooner. Skip rather than exceed the budget and expose stale state. Developers sharing a token must coordinate manual calls too.
 
@@ -32,6 +32,6 @@ Retain fetch/source timestamps and mark snapshots stale after ten minutes. A fai
 
 ## Security and scope
 
-Keep the provider token server-side. Use non-root application images, separate DB reader/writer roles, least-privilege RBAC, NetworkPolicies and restricted monitoring. TLS requires an actual hostname and DNS control. The starter contains no cluster manifests or paid provisioning automation yet. Build those after the image and live integration work is reviewable.
+Keep the provider token server-side. Non-root application images and reader/writer bootstrap are implemented; RBAC and NetworkPolicies are supplied as cluster templates. TLS still requires a verified hostname and certificate issuance. The repository contains Kubernetes configuration but no automatically executed paid provisioning. The final deployment must verify these boundaries rather than assuming the YAML proves them.
 
 Core scope: major-highway incidents, road works, closures, filters, source/freshness display and scalable deployment. Route optimization, reliable travel-time prediction and citywide sensor coverage are outside the agreed core scope. No claim of 100% grading or production availability follows from this architecture alone.

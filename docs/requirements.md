@@ -4,21 +4,21 @@ Based on the supplied Group Project.pdf. All deployment items below remain open 
 
 | Requirement | Planned implementation / evidence | Status |
 | --- | --- | --- |
-| Python application | FastAPI + dashboard + API tests | Demo starter tested |
+| Python application | FastAPI + dashboard + API tests | API, container and browser smoke checks passed in CI |
 | GCE virtualization | GCE build/admin VM and GKE Standard GCE worker nodes; VM setup evidence | Open |
-| Docker | Non-root images, Dockerfile, clean-machine build/run record | Dockerfile supplied, build unverified |
+| Docker | Non-root API/collector images, Dockerfiles, build/run record | Both builds and API container smoke passed in CI |
 | Registry | Artifact Registry image digests; explain replacement of retired GCR | Open |
-| GKE orchestration | Deployment and Service YAML; running workload evidence | Open |
+| GKE orchestration | Deployment and Service YAML; running workload evidence | Manifests rendered in CI; actual GKE validation open |
 | Ingress load balancing | Traefik Kubernetes Ingress + Service, evidence across replicas | Open |
 | Let's Encrypt TLS | DNS hostname, cert-manager certificate, HTTPS verification | Open |
 | HPA | Requests/limits, metrics, 2–6 replicas, measured scale-out | Open |
-| Database | PostgreSQL persistent data, migration, API/collector integration | Open |
+| Database | PostgreSQL migrations, snapshot transactions, reader/writer roles | Real PostgreSQL integration tests passed; GKE persistence/restore open |
 | Fault tolerance | Probes, rolling update, pod recovery and backup/restore evidence; stated DB limit | Open |
-| Monitoring | Prometheus + Grafana CPU/memory/latency/replica/data-age dashboards | Open |
+| Monitoring | Prometheus + Grafana CPU/memory/latency/replica/data-age dashboards | App metrics and chart/dashboard configuration supplied; cluster checks open |
 | Logging | Structured logs in Cloud Logging, redaction verified | Open |
 | Benchmarks | Locust 50/100/200; single/two/HPA comparisons and raw results | Open |
-| Security | Non-root image provided; RBAC/NetworkPolicies/reader-writer roles to implement | Partial |
-| Automation | GitHub Actions test workflow; optional build/deploy with GH Actions / Cloud Build | Workflow supplied, GitHub execution unverified |
+| Security | Non-root images, reader/writer roles, RBAC/NetworkPolicy templates | DB role isolation tested; cluster policy validation open |
+| Automation | GitHub Actions tests, Docker builds and browser checks; optional CD / Cloud Build | CI passed; automated cloud deployment open |
 | Final report | Architecture, manifests, measured performance, source evaluation and limitations | Open |
 | Live in-class GCP demo | Rehearsed HTTPS app, HPA and dashboards | Open |
 

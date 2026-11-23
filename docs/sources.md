@@ -13,3 +13,5 @@ Reviewed November 22, 2026. These sources support the design; authenticated prov
 | Supplied Group Project.pdf | Primary course scope and information literacy rubric. Separate Canvas screenshots establish design/final submission times. |
 
 Synthetic fixtures in app/fixtures/ were created for development and contain no real 511 incidents. Severity and locations in those fixtures are invented examples. Preserve this distinction in screenshots and demonstrations. Expand this log with actual source-field mappings, schema decisions, license review and benchmark evidence as the team implements them.
+
+Implementation references additionally reviewed: the current 511 traffic specification linked from the traffic-data page (version 1.8, August 17, 2026), its 2026 data agreement, official Traefik Kubernetes setup and cert-manager HTTP-01 documentation. The UI places the required source acknowledgement and link near live data access. Tests use independently invented events. The collector follows documented pagination fields while rejecting off-host links; it still needs authenticated response verification.

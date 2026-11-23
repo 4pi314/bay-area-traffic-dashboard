@@ -9,6 +9,8 @@ if (window.L) {
   markers = L.layerGroup().addTo(map);
   $('map-note').textContent = 'Map tiles: OpenStreetMap. Incident list remains available if tiles cannot load.';
 } else {
+  $('map').hidden = true;
+  document.querySelector('.workspace').classList.add('list-only');
   $('map-note').textContent = 'Map unavailable. You can still browse and filter the incident list.';
 }
 async function refresh(event) {
@@ -26,7 +28,10 @@ async function refresh(event) {
     const data = await response.json();
     $('mode').textContent = data.meta.mode === 'demo' ? 'DEMO — synthetic incidents, not live 511 data' : data.meta.source;
     $('provider-link').hidden = data.meta.mode !== 'live';
-    $('freshness').textContent = `${data.meta.stale ? 'STALE snapshot' : 'Current snapshot'} · Fetched ${new Date(data.meta.fetched_at).toLocaleString()} · Collection: ${data.meta.collection_outcome} · ${data.meta.snapshot_id}`;
+    const recorded = new Date(data.meta.fetched_at).toLocaleString();
+    $('freshness').textContent = data.meta.mode === 'demo'
+      ? `Fixed sample data · Snapshot recorded ${recorded}`
+      : `${data.meta.stale ? 'Data may be outdated' : 'Recent data'} · Last collected ${recorded}${data.meta.collection_outcome !== 'success' ? ' · Updates delayed' : ''}`;
     $('result-count').textContent = data.total ? `Showing ${data.items.length} of ${data.total} matching incidents` : 'No incidents match these filters.';
     for (const incident of data.items) {
       const row = document.createElement('li');
