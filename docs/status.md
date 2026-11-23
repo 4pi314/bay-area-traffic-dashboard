@@ -1,5 +1,9 @@
 # Handoff status — November 22, 2026
 
+## Latest verified user evidence
+
+The personal GCP deployment is serving the public dashboard and API over HTTPS. Alaa supplied screenshots showing 22 live incidents, provider attribution, successful collection, fresh metadata and snapshot timestamps about two minutes apart. See [the evidence record](evidence/live-demo.md) for the original screenshot filenames, observed counts and limitations. Public HTTPS verification succeeded in the operator's Cloud Shell after an initial certificate retry. Monitoring deployment, performance measurements, replica load distribution, HPA scale-out and recovery evidence remain pending. Earlier handoff sections below describe prior stages and their checks at those times.
+
 ## Public HTTPS handoff
 
 The personal cluster served a 511 snapshot with 18 incidents. The first publish attempt installed cert-manager and Traefik, then exited while the Service address was empty. The publisher now waits for GKE to assign the public IP. Trusted HTTPS and external API checks still require a successful run on that cluster.
