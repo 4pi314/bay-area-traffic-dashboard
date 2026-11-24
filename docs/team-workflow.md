@@ -1,6 +1,6 @@
 # Team workflow and first session
 
-## Four workstreams, owners to be agreed
+## Workstreams and scoped ownership
 
 The foundation PR already implements the API, collector, PostgreSQL integration and deployment templates. Review the current status before assigning work; do not rebuild these independently. Remaining work includes live provider verification, GCP deployment, visual/map improvements, cluster validation, benchmarks and evidence/report preparation. Each contributor should take a bounded remaining task and own its documentation.
 
@@ -17,7 +17,7 @@ Cloud work is substantial. Other contributors should help with tests and report 
 
 The private GitHub repository is https://github.com/4pi314/bay-area-traffic-dashboard and the foundation is in pull request #1. Invite teammates using their confirmed GitHub usernames. Do not confuse a GitHub username with a Trello account; add Trello board members separately using confirmed identities.
 
-Use Trello for task status: Start here, Ready, In progress, Review, Done. GitHub is the source of truth for code, interfaces, reviews and documentation. A card is done only after its PR is merged and its acceptance evidence is recorded. Avoid duplicating task state across another planning tool.
+Use Trello for task status: Start here, Ready, In progress, Review, Done. GitHub is the source of truth for code, interfaces, reviews and documentation. Mark a verified milestone Done only when its scoped acceptance evidence is recorded. Keep incomplete checks on open parent/follow-up cards and state code review/merge separately. Code merges still require a teammate review; a Done evidence milestone does not mean its code PR is merged. Avoid duplicating task state across another planning tool.
 
 ```sh
 git clone REPOSITORY_URL
@@ -46,3 +46,19 @@ Open a pull request and request one teammate review. Bring the latest main into 
 ## PR handoff checklist
 
 Record task link, changed paths, interface/schema effects, test commands with actual results, how to run the change, limitations and next owner. Include screenshots only after checking for secrets. Keep source attribution and raw benchmark evidence. Do not mark course requirements achieved from local tests alone.
+
+## Confirmed ownership update — November 23, 2026
+
+| Person | Confirmed account | Task |
+| --- | --- | --- |
+| Alaa | GitHub 4pi314; Trello @alaaalahmad1 | Deployment coordination, cloud pause/resumption and integration |
+| BJ | GitHub mbj1994; Trello @mamadoubjallow | Performance benchmarks and HPA evidence, issue #2 |
+| Abdoulie E Bah | GitHub Studentaiuwa-hue; Trello @abah27 | Isolated database restore and security-verification evidence, issue #10 |
+| Omar | Account/ownership still to be confirmed | Report/slides and remaining shared tasks to agree with Alaa |
+
+Abdoulie's board membership is confirmed. Alaa authorized his GitHub invitation, which has not been sent because the browser requires account re-verification and its passkey attempt failed. The GitHub issue is created but not mechanically assigned yet. The Trello card names him as owner; member-badge assignment is pending because the connector does not expose it and the browser needs Trello sign-in. Do not describe these access/assignment steps as completed until verified.
+
+Task: https://github.com/4pi314/bay-area-traffic-dashboard/issues/10
+Trello: https://trello.com/c/kGKB1MKB/23-abdoulie-database-restore-and-security-verification
+
+He can prepare and run the documented local Docker/PostgreSQL recovery exercise once repository access is available. Start from the cumulative ops/pause-resume-handoff branch (PR #9) until merges are coordinated. Use test/abdoulie-db-recovery or another separate task branch. Own docs/database-recovery.md and docs/evidence/database-recovery/; propose an isolated helper if useful. Coordinate edits to db/, API contracts, shared dependencies and cloud configuration. GCP billing stays disabled, and live-cluster checks await a coordinated reactivation.

@@ -23,7 +23,7 @@ Branch: feat/cloud-native-foundation
 PR: https://github.com/4pi314/bay-area-traffic-dashboard/pull/1
 Board: https://trello.com/b/Xdept39x/bay-area-traffic-dashboard-cs571
 
-No teammate identities have been assigned or invitations sent. The foundation PR is ready for review; main retains its initial README until human review/merge.
+Teammate ownership/access is tracked in docs/team-workflow.md and Trello. Main still awaits human review/merge of the cumulative implementation PRs; task branches contain the current source.
 
 ## Implemented
 
@@ -76,3 +76,7 @@ Helper verification: bash syntax passed; an isolated wrong-context check exited 
 ## Backup inspection and pause completion
 
 The uploaded bay-traffic-resume-20261123T070316Z.tgz contains the expected database archive, inventory, dashboard, Helm versions, saved billing association and full retest CSV. No backup database contents, credentials or billing-account details are committed. The request CSV is copied into evidence/recovery/rolling-restart-retest-http.csv and verifies 120 curl-exit-0 / HTTP-200 requests between 06:41:28 and 06:43:51 UTC. Project billingEnabled false is confirmed. The Trello backup/billing-stop task is complete; future reactivation/restore verification stays separate. See evidence/billing-stop.md and pause-resume.md.
+
+## Abdoulie onboarding — November 23, 2026
+
+Alaa confirmed Abdoulie E Bah as GitHub Studentaiuwa-hue and Trello @abah27. Board membership is verified. He owns the local database restore and role/security evidence task in issue #10 and Trello card kGKB1MKB. The issue, named-owner card and five-item deliverables checklist are prepared. GitHub invitation is not yet sent: the browser requires 4pi314 re-verification and the passkey attempt failed. Mechanical issue/card member assignment remains pending. No GCP reactivation or paid task is included. See docs/team-workflow.md for scope and branch instructions.
