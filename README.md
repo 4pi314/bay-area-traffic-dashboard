@@ -13,14 +13,14 @@ A cloud-native Bay Area traffic incident dashboard using FastAPI, PostgreSQL and
 - API and collector Dockerfiles, local Compose setup, CI tests against real PostgreSQL and Docker builds.
 - Reviewable GKE manifests, HPA, probes, PDB, NetworkPolicies, Ingress/TLS templates, monitoring dashboard and Locust workload.
 
-**Not yet completed:** authenticated 511 verification, public hostname/certificate issuance, cluster recovery/HPA demonstrations and measured load benchmarks. Demo fixtures never claim to be live incidents. The single database remains an availability limitation.
+**Current state:** live 511, public HTTPS, GKE images, Grafana/API logging, pod recovery and a 120/120 rolling-restart retest were verified before cloud billing was disabled. The cloud is currently off; see [status](docs/status.md) and [pause/resume](docs/pause-resume.md). Remaining work includes measured benchmarks/HPA, a versioned image rollout/rollback, database restore/security evidence, map cleanup, review/merge and report/slides. The single database remains an availability limitation.
 
 ## Start locally
 
-Use Python 3.12 or 3.13. Until the foundation PR is merged, clone its branch:
+Start with [the teammate setup guide](docs/team-start.md) for the database-backed local workflow and assigned tasks. Use Python 3.12 or 3.13 for the simple in-memory demo below. Until the stacked PRs are reviewed/merged, clone the cumulative branch:
 
 ```sh
-git clone -b feat/cloud-native-foundation https://github.com/4pi314/bay-area-traffic-dashboard.git
+git clone -b ops/pause-resume-handoff https://github.com/4pi314/bay-area-traffic-dashboard.git
 cd bay-area-traffic-dashboard
 python -m venv .venv
 # Windows PowerShell: .venv\Scripts\Activate.ps1
@@ -37,7 +37,7 @@ python -m unittest discover -s tests -v
 
 Real PostgreSQL tests require TEST_DATABASE_URL naming a disposable database ending in _test. They explicitly skip without it. GitHub Actions supplies that service. Follow [the runbook](docs/runbook.md) for Compose, controlled live collection and GKE preparation.
 
-For the current cloud-console access limitation, follow [Cloud Shell next steps](docs/cloud-shell-next.md). Alaa verified the GKE demo in Cloud Shell with five synthetic incidents. For the map update, live collector and public HTTPS endpoints, follow [Publish the map update](docs/runbook.md#publish-the-map-update-and-get-shareable-links).
+The current cumulative handoff is [PR #9](https://github.com/4pi314/bay-area-traffic-dashboard/pull/9). Local tasks and reviews can continue while GCP is off. Alaa coordinates reactivation; do not run provisioning/publishing scripts as part of initial setup.
 
 ## Collaboration and secrets
 
@@ -47,7 +47,7 @@ Read **AGENTS.md**, [team workflow](docs/team-workflow.md) and [API contract](do
 - [Foundation pull request](https://github.com/4pi314/bay-area-traffic-dashboard/pull/1)
 - [Trello board](https://trello.com/b/Xdept39x/bay-area-traffic-dashboard-cs571)
 - System design: November 23, 2026, 11:59pm Pacific; final group project: November 30, 2026, 9:00pm Pacific.
-- GCP Project ID: bay-area-traffic-dashboard.
+- Current personal GCP Project ID: project-779f06c2-8c83-42c2-adf (billing disabled). The earlier school project is separate.
 
 Copy .env.example to an ignored .env locally. Never paste the 511 token into chats, GitHub, Trello, browser code or screenshots. Python entrypoints deliberately load local .env; container images do not contain it. Production configuration uses restricted Kubernetes Secrets and separate database roles.
 

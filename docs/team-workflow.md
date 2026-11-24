@@ -1,64 +1,40 @@
-# Team workflow and first session
+# Team workflow and ownership
 
-## Workstreams and scoped ownership
+Read [the first-session guide](team-start.md), AGENTS.md, [current status](status.md) and your assigned issue before changing code. The API, collector, database integration and deployment already exist; remaining tasks verify and improve this implementation.
 
-The foundation PR already implements the API, collector, PostgreSQL integration and deployment templates. Review the current status before assigning work; do not rebuild these independently. Remaining work includes live provider verification, GCP deployment, visual/map improvements, cluster validation, benchmarks and evidence/report preparation. Each contributor should take a bounded remaining task and own its documentation.
+## Confirmed accounts and tasks — November 23, 2026
 
-| Workstream | Main files | Delivers |
-| --- | --- | --- |
-| Frontend | app/static/ | Map, filters, list, freshness and error/empty states |
-| Backend/database | app/main.py, app/models.py, app/repository.py, db/ | Stable API, migrations, snapshot reads, readiness |
-| Collector/data | collector/ | 511 integration, normalization, safe snapshot writes and quota control |
-| Cloud/observability | Dockerfile, k8s/, monitoring/, loadtests/, .github/ | GCE/GKE, Ingress/TLS, HPA, metrics, logs and benchmarks |
+| Person | GitHub | Trello | Task |
+| --- | --- | --- | --- |
+| Alaa | 4pi314 | @alaaalahmad1 | Integration, deployment and cloud pause/resumption |
+| BJ | mbj1994 | @mamadoubjallow | [Issue #2](https://github.com/4pi314/bay-area-traffic-dashboard/issues/2): benchmarks and HPA evidence |
+| Abdoulie E Bah | Studentaiuwa-hue | @abdoulieebah1 | [Issue #10](https://github.com/4pi314/bay-area-traffic-dashboard/issues/10): isolated database restore and security evidence |
+| Omar | To confirm | To confirm | Report/slides and remaining work to agree with Alaa |
 
-Cloud work is substantial. Other contributors should help with tests and report evidence once their integration is stable. Names are not automatically assigned; Alaa and the team decide together. All members contribute documentation for their own work.
+Both teammates' GitHub write access and their issue assignments are verified. Both current Trello identities are board members. Abdoulie's current identity replaces the former Trello account. Card descriptions name the correct owners; the Members badges still need assignment through signed-in Trello because the connector does not expose that action. Individual clean-clone/local-run checks remain pending.
 
-## GitHub and Trello
+## Branches, scope and review
 
-The private GitHub repository is https://github.com/4pi314/bay-area-traffic-dashboard and the foundation is in pull request #1. Invite teammates using their confirmed GitHub usernames. Do not confuse a GitHub username with a Trello account; add Trello board members separately using confirmed identities.
+The current cumulative source is ops/pause-resume-handoff ([PR #9](https://github.com/4pi314/bay-area-traffic-dashboard/pull/9)), stacked on prior implementation PRs. Main still awaits teammate review/merge. Clone that branch and create a separate task branch. For now, set your PR base to ops/pause-resume-handoff; coordinate rebasing/base changes when Alaa merges the stack.
 
-Use Trello for task status: Start here, Ready, In progress, Review, Done. GitHub is the source of truth for code, interfaces, reviews and documentation. Mark a verified milestone Done only when its scoped acceptance evidence is recorded. Keep incomplete checks on open parent/follow-up cards and state code review/merge separately. Code merges still require a teammate review; a Done evidence milestone does not mean its code PR is merged. Avoid duplicating task state across another planning tool.
+Abdoulie uses test/abdoulie-db-recovery and owns docs/database-recovery.md plus docs/evidence/database-recovery/. An isolated scripts/ helper can be proposed. BJ uses feat/bj-performance-evidence and owns loadtests/, docs/performance.md and docs/evidence/performance/. Coordinate before editing db/, application contracts, shared dependencies or deployment/monitoring settings. Do not independently rebuild the application.
 
-```sh
-git clone REPOSITORY_URL
-cd bay-area-traffic-dashboard
-git switch -c feat/short-task-name
-# Work, run checks and review your diff before staging explicit paths.
-git add PATHS_YOU_CHANGED
-git commit -m "Describe the behavior added"
-git push -u origin feat/short-task-name
-```
+Use Trello for Start here, Ready, In progress, Review and Done. GitHub holds code, issues, evidence and reviews. Mark a scoped milestone Done only with recorded acceptance evidence; keep missing checks on open follow-ups. A Done evidence milestone does not imply a merged PR.
 
-Open a pull request and request one teammate review. Bring the latest main into your branch before handoff; resolve overlap with the file owner. Do not let multiple AI agents modify the same branch or checkout simultaneously. Give each agent its own branch/worktree and a bounded folder scope.
+Commit explicit task paths, include actual validation results and limitations, link the issue and Trello task, then request one teammate review. No direct main/shared-branch pushes, force-pushes or self-merges. Give each person/AI agent a separate branch and checkout/worktree; do not modify the same checkout concurrently.
 
-## Prompt for each member's AI agent
+## Prompt for your AI assistant
 
-> Read AGENTS.md, README.md, docs/architecture.md and docs/api-contract.md. My task is [Trello card URL]; my agreed file scope is [paths]. Inspect the current branch and preserve existing changes. Implement this task on a separate branch, coordinating any shared contract or dependency changes before editing them. Run relevant tests. Summarize changed files, validation results, limitations and next steps. Do not expose credentials, deploy paid resources or merge without human authorization.
+> Read AGENTS.md, README.md, docs/team-start.md, docs/status.md, docs/architecture.md and docs/api-contract.md. My task is [issue/card URL] and my agreed file scope is [paths]. Inspect git status and the current branch, preserve existing changes and work on my separate task branch. Coordinate shared-contract/dependency changes. Run relevant checks and distinguish passed, failed and not run. Include evidence, blockers and next steps in a PR for teammate review. Do not expose credentials, deploy paid resources or merge without the coordinating human's authorization.
 
-## Today and tomorrow
+## Work while the cloud is stopped
 
-1. Review the prepared system design and submit it by November 23, 11:59pm Pacific.
-2. Create the private repository and add the starter; confirm all four can run the demo.
-3. Agree workstream owners and claim cards.
-4. Verify the received 511 token locally with one controlled, redacted request after checking the current technical specification. Do not have four agents simultaneously polling with the shared token.
-5. Agree a checkpoint after schema/API integration, then proceed to Docker and GKE. Core deployment/monitoring/benchmarks come before optional extra features.
+Use local Docker/PostgreSQL 17 and synthetic fixtures. No 511 token or GCP login is required. Each teammate first confirms a clean clone and a working database-backed local demo in their issue.
 
-## PR handoff checklist
+Billing remains disabled. Alaa coordinates reactivation and the shared test window. BJ can prepare the harness locally and later run it against the shared GCP endpoint while Alaa controls replica/HPA configurations. Abdoulie runs isolated local recovery/role checks and explicitly leaves live GKE checks pending.
 
-Record task link, changed paths, interface/schema effects, test commands with actual results, how to run the change, limitations and next owner. Include screenshots only after checking for secrets. Keep source attribution and raw benchmark evidence. Do not mark course requirements achieved from local tests alone.
+GCP permissions are separate from GitHub/Trello. If direct access is needed later, Alaa needs the teammate's Google-account email and a defined task before granting appropriate project IAM/Kubernetes RBAC. An independent paid GCP project is not required.
 
-## Confirmed ownership update — November 23, 2026
+## Final handoff
 
-| Person | Confirmed account | Task |
-| --- | --- | --- |
-| Alaa | GitHub 4pi314; Trello @alaaalahmad1 | Deployment coordination, cloud pause/resumption and integration |
-| BJ | GitHub mbj1994; Trello @mamadoubjallow | Performance benchmarks and HPA evidence, issue #2 |
-| Abdoulie E Bah | GitHub Studentaiuwa-hue; Trello @abah27 | Isolated database restore and security-verification evidence, issue #10 |
-| Omar | Account/ownership still to be confirmed | Report/slides and remaining shared tasks to agree with Alaa |
-
-Abdoulie's board membership is confirmed. Alaa authorized his GitHub invitation, which has not been sent because the browser requires account re-verification and its passkey attempt failed. The GitHub issue is created but not mechanically assigned yet. The Trello card names him as owner; member-badge assignment is pending because the connector does not expose it and the browser needs Trello sign-in. Do not describe these access/assignment steps as completed until verified.
-
-Task: https://github.com/4pi314/bay-area-traffic-dashboard/issues/10
-Trello: https://trello.com/c/kGKB1MKB/23-abdoulie-database-restore-and-security-verification
-
-He can prepare and run the documented local Docker/PostgreSQL recovery exercise once repository access is available. Start from the cumulative ops/pause-resume-handoff branch (PR #9) until merges are coordinated. Use test/abdoulie-db-recovery or another separate task branch. Own docs/database-recovery.md and docs/evidence/database-recovery/; propose an isolated helper if useful. Coordinate edits to db/, API contracts, shared dependencies and cloud configuration. GCP billing stays disabled, and live-cluster checks await a coordinated reactivation.
+Everyone contributes evidence and report material for their own work, reviews PRs and rehearses their contribution. Keep local checks separate from live GKE evidence and targets separate from measurements. Confirm system-design submission independently. Final group project deadline: November 30, 2026, 9:00pm Pacific; plan rehearsal by November 29.

@@ -1,13 +1,13 @@
 # Abdoulie task handoff
 
-Owner designated by Alaa: Abdoulie E Bah. GitHub: Studentaiuwa-hue. Trello: @abah27, confirmed board member. GitHub repository invitation/access is being arranged separately.
+Owner: Abdoulie E Bah. GitHub: Studentaiuwa-hue (write access verified). Current Trello: @abdoulieebah1 (board membership verified); replaces the former Trello identity.
 
 ## Goal
 Prove that the dashboard database can be restored into an isolated environment and document the database/security checks needed before the final demo. The application, collector and schema are already implemented; this task verifies recovery rather than rebuilding them.
 
 ## Start now while GCP is off
-- Read AGENTS.md, README.md, docs/architecture.md, docs/api-contract.md, docs/status.md, docs/requirements.md and docs/pause-resume.md.
-- Start from the cumulative ops/pause-resume-handoff branch (PR #9), not main, until Alaa coordinates the review/merge. Use your own branch, such as test/abdoulie-db-recovery, and a separate local checkout/worktree.
+- Read docs/team-start.md, AGENTS.md, README.md, docs/architecture.md, docs/api-contract.md, docs/status.md, docs/requirements.md and docs/pause-resume.md.
+- Start from the cumulative ops/pause-resume-handoff branch (PR #9), not main, until Alaa coordinates the review/merge. Use your own branch, such as test/abdoulie-db-recovery, and a separate local checkout/worktree. Set ops/pause-resume-handoff as your PR base for now.
 - Use local Docker/PostgreSQL 17 and synthetic fixtures. No GCP billing, cloud access or 511 token is needed to prepare and run the local recovery exercise.
 - Use only disposable databases/containers. Preserve the dataset's demo label and never call the live provider during tests.
 
@@ -28,7 +28,6 @@ Prove that the dashboard database can be restored into an isolated environment a
 Coordinate with Alaa before changing db/, shared dependencies, API contracts or deployment/monitoring files. BJ retains performance/HPA ownership. Omar's report/slides ownership remains to be confirmed. GCP billing is disabled; no reactivation, billable provisioning or changes to shared cloud data are part of this task.
 
 
-GitHub issue: https://github.com/4pi314/bay-area-traffic-dashboard/issues/10
-Trello task: https://trello.com/c/kGKB1MKB/23-abdoulie-database-restore-and-security-verification
+Trello: https://trello.com/c/kGKB1MKB/23-abdoulie-database-restore-and-security-verification
 
-Account access/technical assignment is pending the steps recorded in docs/team-workflow.md. The task has not been started or completed.
+Access and GitHub issue assignment are verified. The Trello description/checklist are prepared; assigning the current account's Members badge requires signed-in Trello. Local-machine setup and task execution remain unverified. See [first-session guide](team-start.md).
