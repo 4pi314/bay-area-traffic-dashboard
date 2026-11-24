@@ -30,4 +30,4 @@ Coordinate with Alaa before changing db/, shared dependencies, API contracts or 
 
 Trello: https://trello.com/c/kGKB1MKB/23-abdoulie-database-restore-and-security-verification
 
-Access and GitHub issue assignment are verified. The Trello description/checklist are prepared; assigning the current account's Members badge requires signed-in Trello. Local-machine setup and task execution remain unverified. See [first-session guide](team-start.md).
+Access and GitHub issue assignment are verified. The Trello description/checklist are prepared and the card's Members badge is assigned to @abdoulieebah1 and verified. Local-machine setup and task execution remain unverified. See [first-session guide](team-start.md).

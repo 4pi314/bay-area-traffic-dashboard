@@ -11,7 +11,7 @@ Read [the first-session guide](team-start.md), AGENTS.md, [current status](statu
 | Abdoulie E Bah | Studentaiuwa-hue | @abdoulieebah1 | [Issue #10](https://github.com/4pi314/bay-area-traffic-dashboard/issues/10): isolated database restore and security evidence |
 | Omar | To confirm | To confirm | Report/slides and remaining work to agree with Alaa |
 
-Both teammates' GitHub write access and their issue assignments are verified. Both current Trello identities are board members. Abdoulie's current identity replaces the former Trello account. Card descriptions name the correct owners; the Members badges still need assignment through signed-in Trello because the connector does not expose that action. Individual clean-clone/local-run checks remain pending.
+Both teammates' GitHub write access and their issue assignments are verified. Both current Trello identities are board members. Abdoulie's current identity replaces the former Trello account. Both task cards' Members badges are now assigned to their current accounts and verified. Individual clean-clone/local-run checks remain pending.
 
 ## Branches, scope and review
 

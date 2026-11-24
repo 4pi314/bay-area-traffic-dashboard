@@ -79,6 +79,6 @@ The uploaded bay-traffic-resume-20261123T070316Z.tgz contains the expected datab
 
 ## Current teammate onboarding — November 23, 2026
 
-GitHub write access is verified for Studentaiuwa-hue (Abdoulie) and mbj1994 (BJ). Issue #10 is assigned to Studentaiuwa-hue; issue #2 is assigned to mbj1994. Current Trello members are @abdoulieebah1 and @mamadoubjallow. Abdoulie's former account references have been replaced. Named-owner task descriptions and the restore checklist are ready; card Members badges still require signed-in Trello. Earlier invitation/pending-access notes are superseded.
+GitHub write access is verified for Studentaiuwa-hue (Abdoulie) and mbj1994 (BJ). Issue #10 is assigned to Studentaiuwa-hue; issue #2 is assigned to mbj1994. Current Trello members are @abdoulieebah1 and @mamadoubjallow. Abdoulie's former account references have been replaced. Named-owner task descriptions, the restore checklist and both card Members badge assignments are verified. Earlier invitation/pending-access notes are superseded.
 
 Read [the first-session guide](team-start.md): clone ops/pause-resume-handoff, create your own task branch, run the synthetic PostgreSQL-backed demo and report a first checkpoint in your issue. Each teammate's workstation setup is not yet verified. Abdoulie owns isolated restore/security evidence; BJ owns local performance-harness preparation and later shared-GKE benchmarks. Omar's account/report ownership still needs confirmation. Cloud billing remains disabled; no GCP access, new project or provider token is required for initial tasks.

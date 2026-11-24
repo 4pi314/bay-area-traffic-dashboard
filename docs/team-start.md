@@ -1,6 +1,6 @@
 # Start work while GCP is off
 
-Access verified November 23, 2026 (Pacific): GitHub users Studentaiuwa-hue and mbj1994 both have write access. Trello board members are @abdoulieebah1 and @mamadoubjallow. Current task ownership and GitHub issue assignments are confirmed. Trello card member badges still require the signed-in Trello Members control; naming an owner is not a badge assignment.
+Access verified November 23, 2026 (Pacific): GitHub users Studentaiuwa-hue and mbj1994 both have write access. Trello board members are @abdoulieebah1 and @mamadoubjallow. Current task ownership and GitHub issue assignments are confirmed. Both Trello task cards have verified member-badge assignments to their respective current accounts.
 
 ## Your task
 
