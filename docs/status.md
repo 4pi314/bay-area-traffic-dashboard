@@ -1,4 +1,18 @@
-# Handoff status — updated November 23, 2026 (Pacific)
+# Current status — November 30, 2026 (Pacific)
+
+**Implementation owner: Alaa Alahmad. Cloud billing remains disabled.** Original task assignments are retained as history; new completion credit belongs to Alaa.
+
+Current cumulative source: [feat/alaa-final-readiness](https://github.com/4pi314/bay-area-traffic-dashboard/tree/feat/alaa-final-readiness), [PR #11](https://github.com/4pi314/bay-area-traffic-dashboard/pull/11). Main still contains the initial README until the cumulative PR is reviewed/merged; this explains why a collaborator may not see the implementation on the default branch.
+
+Completed locally: redesigned globe/map frontend with accessibility and fallbacks; server bbox/by-road summary/bounded pool; expanded 41-test suite and 86% coverage; isolated real PostgreSQL restore/grant/API verification; safe benchmark, distribution, HTTP-monitor and version-rollout tooling; report draft and editable presentation. Browser tests passed with real WebGL and mocked tiles. See [audit](requirements.md), [report](final-report.md), [database evidence](database-recovery.md), and [performance](performance.md).
+
+**Still requires the operator's GCP session:** current image deployment/HTTPS, real map tiles, runtime security and distribution checks, version rollout/rollback, private-backup restore and persistence checks, nine measured GKE benchmark runs with autoscaling evidence, then report/slide results and demo rehearsal. Follow [final-cloud-session.md](final-cloud-session.md). Do not claim these cloud tasks are Done based on local tests.
+
+**Access request:** view-only is not currently enforced. This personal private GitHub repository does not offer read-only collaborator roles; Trello Observer is disabled behind the board's upgrade. Removing members would also remove viewing. Existing permissions were left unchanged; see [access-status.md](access-status.md).
+
+---
+
+# Historical handoff record — November 23, 2026 (Pacific)
 
 ## Current cloud state — project billing disabled
 

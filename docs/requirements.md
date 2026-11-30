@@ -1,37 +1,39 @@
-# Course requirements and evidence checklist
+# Requirements audit — November 30, 2026
 
-Based on the supplied Group Project.pdf. Updated November 22, 2026, Pacific, using operator-supplied evidence and CI. This tracks evidence, not just installed tools. The core-build estimate of roughly 80% is a planning judgment, not a graded or weighted completion score.
+Reviewed against the supplied Group Project.pdf, accepted proposal and submitted system design. Implementation completed by **Alaa Alahmad** in PR #11; original contributor names are retained. A percentage would hide the remaining high-value evidence, so this audit reports each requirement separately.
 
-| Requirement | Planned implementation / evidence | Status |
+| Requirement | Evidence and current result | Remaining acceptance |
 | --- | --- | --- |
-| Python application | FastAPI + dashboard + API tests | Implemented; API, database/container and browser checks passed in CI |
-| GCE virtualization | GCE build/admin VM and GKE Standard GCE worker nodes; VM setup evidence | Admin VM creation and GKE GCE workers verified by operator; explicit admin-VM tooling evidence pending |
-| Docker | Non-root API/collector images, Dockerfiles, build/run record | Both images built/pushed and API container tested; teammate clean-clone integrated run pending |
-| Registry | Artifact Registry image digests; explain replacement of retired GCR | API/collector pushes and current API digest verified in operator output |
-| GKE orchestration | Deployment and Service YAML; running workload evidence | Two Ready workers and running database/API workloads verified; improved replicas on separate workers |
-| Ingress load balancing | Traefik Kubernetes Ingress + Service, evidence across replicas | Public routing works; requests-to-multiple-replicas evidence still pending |
-| Let's Encrypt TLS | DNS hostname, cert-manager certificate, HTTPS verification | Staging/production issuance and trusted public HTTPS verified by operator |
-| HPA | Requests/limits, metrics, 2–6 replicas, measured scale-out | 2–6 replica object and CPU metrics verified; load-triggered scale-out/scale-down not yet measured |
-| Database | PostgreSQL migrations, snapshot transactions, reader/writer roles | Schema/transaction/role CI checks, live shared DB and off-cloud backup export verified; isolated restore pending |
-| Fault tolerance | Probes, rolling update, pod recovery and backup/restore evidence; stated DB limit | Single-pod recovery 90/90 sampled HTTP 200; improved restart 120 successes / 0 failures; new-image update/rollback and DB restore pending |
-| Monitoring | Prometheus + Grafana CPU/memory/latency/replica/data-age dashboards | Working Grafana metrics/screenshots verified; deploy/verify zero-error fallback and retain evidence |
-| Logging | Structured logs in Cloud Logging, redaction verified | API Cloud Logging verified; collector outcome evidence pending |
-| Benchmarks | Locust 50/100/200; single/two/HPA comparisons and raw results | Pending; BJ owns one/two/HPA baselines and 50/100/200-user runs |
-| Security | Non-root images, reader/writer roles, RBAC/NetworkPolicy templates | Non-root images and DB role isolation verified in CI; cluster RBAC/NetworkPolicy/public-path checks pending |
-| Automation | GitHub Actions tests, Docker builds and browser checks; optional CD / Cloud Build | CI and manual Cloud Build verified; continuous cloud deployment remains optional/unimplemented |
-| Final report | Architecture, manifests, measured performance, source evaluation and limitations | Pending completion with measured results, sources, contributions and limitations |
-| Live in-class GCP demo | Rehearsed HTTPS app, HPA and dashboards | Pending group rehearsal and classroom delivery; reactivation required after requested billing stop |
+| Python application and Docker | FastAPI API/collector, non-root images, PostgreSQL-backed tests; both images built in CI | Deploy new immutable images |
+| GCE virtualization/tooling | Earlier operator evidence: admin VM and two GCE-backed GKE workers | Capture admin tooling/version evidence |
+| Registry | Earlier Artifact Registry pushes; immutable digest deployment | Record final image digests; explain modern replacement for GCR |
+| GKE Deployment/Service | Earlier two Ready workers and API replicas; current manifests render in CI | Revalidate after billing reactivation |
+| Ingress / trusted TLS | Earlier Traefik/cert-manager public trusted HTTPS | Current address/certificate may need rebuilding |
+| Load balancing | Multiple stateless replicas and X-Traffic-Pod attribution implemented | Run distribution helper and retain actual per-pod counts |
+| HPA | CPU target 60%, 2–6 replicas configured | Observe scale-out AND scale-down under load |
+| Performance | Safe Locust runner, 50/100/200 users, separate warm-up and ten-minute measurement; actual small local smoke only | Nine controlled GKE runs: one replica, two replicas and HPA; compare before/after tuning where justified |
+| Fault recovery | Earlier pod replacement: 90/90 HTTP 200; initial restart: 89/90; improved restart: 120/120 | New-version rollout/rollback with concurrent monitor; DB restart persistence |
+| PostgreSQL recovery | Actual isolated PostgreSQL 17 archive restored; snapshot/data matched, role grants and restored API checked | Restore private cloud backup in isolated target; record real recovery time |
+| Monitoring/logging | Earlier Grafana and Cloud Logging screenshots; custom metrics and new redacted JSON API logs | Deploy current dashboard; verify collector logs, metrics and zero-error display |
+| Security | Non-root containers, reader/writer grants tested, Secrets excluded from source, policies/RBAC supplied | Runtime RBAC/NetworkPolicy and public /metrics denial checks |
+| Dashboard / proposal UX | Globe-to-Bay introduction, map/list selection, road/type/severity/area filters, summary and freshness; mobile and fallback browser tests pass | Human check real tile providers on deployed site |
+| Submitted API design | Server bbox filtering, by_road summary and bounded DB pool implemented/tested | Deployed contract smoke check |
+| Automated verification | 41 Python tests, 86% combined line/branch coverage; real PostgreSQL, browser WebGL/fallback checks | Final CI on latest commit; 80% gate is an engineering choice, not a professor threshold |
+| Final report and presentation | Report draft and editable ten-slide deck prepared | Insert cloud measurements; rehearse, review and submit |
+| Live classroom GCP demonstration | Prior deployment evidence exists; cloud billing remains disabled | Reactivate and demonstrate live; screenshots alone do not satisfy delivery |
 
-## Information literacy rubric
+## Information literacy rubric (PLO 3.1–3.5)
 
-- 3.1 Determine needed information: document required provider fields, geographic coverage, freshness and performance metrics.
-- 3.2 Access needed information: use the official 511 specification, cloud and Kubernetes docs; record links and access dates.
-- 3.3 Evaluate critically: state upstream limits and missing fields, distinguish major-highway coverage from all streets, explain stale data and single-DB availability.
-- 3.4 Use effectively: map verified fields into the API and dashboard; connect benchmark evidence to tuning decisions.
-- 3.5 Use ethically/legally: review 511 terms before distributing samples, attribute 511 and OpenStreetMap, retain applicable software licenses and cite outside/AI-assisted contributions as required by course policy.
+| Criterion | Project evidence |
+| --- | --- |
+| Determine needed information | Incident road, type, severity, position and timestamps; freshness, p95 latency, throughput and error rate |
+| Access information | Official 511, Kubernetes, Google Cloud, cert-manager and map-provider documentation in sources.md |
+| Evaluate critically | Nine-county major-highway incident coverage; unknown severity preserved; no invented road-speed layer; historical aerial imagery; single DB limitation |
+| Use effectively | Validate/deduplicate snapshots; fail safely; filter/map verified fields; evaluate tuning using measured results |
+| Ethical/legal use | Provider acknowledgement, map attribution, bounded requests, synthetic load-test data, no tokens in source, explicit AI assistance and truthful contribution record |
 
-The separate independent HW5 requires five functional images collected from team projects and demonstrates Pods, labels/annotations, Deployments, DaemonSets, Jobs/CronJobs and scheduling. Do not count this starter as five completed images or as that individual's submitted lab.
+The separate five-image HW5 is not the group-project deliverable. DaemonSet/Job/CronJob evidence can be captured from the monitoring and collector workloads, but five independent student images have not been fabricated or claimed.
 
-## Requested cloud pause
+## Verdict
 
-Alaa supplied a downloaded backup and confirmed billingEnabled false. The archive's expected files/header and all 120 successful retest rows were inspected; database restoration and service reactivation remain pending. Follow [pause and resume](pause-resume.md); do not delete the project or assume resource preservation after disabling billing. Local work and reviews can continue while the endpoint is offline.
+The implementation covers the planned architecture and the newly identified design gaps. **Submission acceptance is still pending**: measured GKE performance/autoscaling, runtime security/distribution/recovery checks, final report results and the in-class demo. Follow [the single-session operator guide](final-cloud-session.md). Billing has not been re-enabled by this work.

@@ -1,3 +1,5 @@
+> November 30 update: Alaa has taken over remaining implementation. Original assignments below are historical. Use feat/alaa-final-readiness / PR #11; local recovery/security work and benchmark tooling are now completed by Alaa. Cloud measurements remain pending. Teammates should refrain from edits as requested; view-only permissions are not technically enforced. See access-status.md and final-cloud-session.md.
+
 # Start work while GCP is off
 
 Access verified November 23, 2026 (Pacific): GitHub users Studentaiuwa-hue and mbj1994 both have write access. Trello board members are @abdoulieebah1 and @mamadoubjallow. Current task ownership and GitHub issue assignments are confirmed. Both Trello task cards have verified member-badge assignments to their respective current accounts.

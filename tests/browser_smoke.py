@@ -72,9 +72,12 @@ def main():
         selected = fp.locator('.leaflet-popup-content').inner_text()
         fp.get_by_role('button', name='Refresh snapshot').click()
         assert fp.locator('.leaflet-popup-content').inner_text() == selected
-        fp.get_by_role('button', name='Search this map area', exact=True).click()
+        with fp.expect_response(lambda r: '/api/incidents?' in r.url and 'bbox=' in r.url):
+            fp.get_by_role('button', name='Search this map area', exact=True).click()
         assert fp.locator('#area-filter').get_attribute('aria-pressed') == 'true'
-        fp.get_by_role('button', name='Clear map area').click()
+        with fp.expect_response(lambda r: '/api/incidents?' in r.url and 'bbox=' not in r.url):
+            fp.get_by_role('button', name='Clear map area').click()
+        fp.get_by_text('Showing 5 of 5 matching incidents').wait_for()
         assert fp.locator('#stat-total').inner_text() == '5'
         fp.screenshot(path=str(out/'dashboard-2d.png'), full_page=True)
         ctx = browser.new_context(viewport={'width': 1440, 'height': 1050})

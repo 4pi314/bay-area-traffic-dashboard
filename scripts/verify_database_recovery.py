@@ -25,7 +25,7 @@ from fastapi.testclient import TestClient
 from app.main import create_app
 from db.bootstrap import main as bootstrap
 from db.seed_demo import main as seed_demo
-from db.store import PostgresRepository, connect, migrate
+from db.store import PostgresRepository, connect, migrate, api_pool
 
 
 def inventory(dsn):
@@ -40,7 +40,7 @@ def run(output):
     source = os.environ.get('TEST_DATABASE_URL', '')
     config = conninfo_to_dict(source)
     name = config.get('dbname', '')
-    if not name.endswith('_test') or config.get('host') not in {'localhost', '127.0.0.1', '::1'}:
+    if not name.endswith('_test') or config.get('host') not in {'localhost', '127.0.0.1', '::1'} or config.get('hostaddr', '127.0.0.1') not in {'127.0.0.1', '::1'}:
         raise ValueError('Use a localhost disposable database ending in _test')
     for command in ['pg_dump', 'pg_restore']:
         if not shutil.which(command): raise ValueError('PostgreSQL client tools are required')
@@ -103,6 +103,7 @@ def run(output):
             assert listing['meta']['snapshot_id'] == before['active_snapshot_id']
             report['checks']['restored_api_list_summary_readiness'] = True
             report['checks']['synthetic_provenance_preserved'] = True
+            api_pool(reader).close()
             report['status'] = 'passed'
         finally:
             if created:

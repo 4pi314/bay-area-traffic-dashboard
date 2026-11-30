@@ -1,3 +1,5 @@
+> November 30 update: Alaa has taken over remaining implementation. Original assignments below are historical. Use feat/alaa-final-readiness / PR #11; local recovery/security work and benchmark tooling are now completed by Alaa. Cloud measurements remain pending. Teammates should refrain from edits as requested; view-only permissions are not technically enforced. See access-status.md and final-cloud-session.md.
+
 # Abdoulie task handoff
 
 Owner: Abdoulie E Bah. GitHub: Studentaiuwa-hue (write access verified). Current Trello: @abdoulieebah1 (board membership verified); replaces the former Trello identity.

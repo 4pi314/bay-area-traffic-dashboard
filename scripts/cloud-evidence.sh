@@ -16,6 +16,8 @@ case "$ACTION" in
   kubectl top nodes > "$OUT/node-usage.txt"
   kubectl -n traffic get pods,deploy,svc,hpa,cronjob,pvc -o wide > "$OUT/workloads.txt"
   kubectl -n traffic get deployment traffic-api -o json > "$OUT/api-deployment.json"
+  kubectl get daemonsets -A > "$OUT/daemonsets.txt"
+  kubectl -n traffic get jobs --sort-by=.metadata.creationTimestamp > "$OUT/jobs.txt"
   kubectl -n traffic get networkpolicy > "$OUT/policies.txt"
   kubectl -n traffic get serviceaccount traffic-api traffic-collector > "$OUT/accounts.txt"
   kubectl -n traffic auth can-i get secrets --as="system:serviceaccount:traffic:traffic-api" > "$OUT/api-secret-rbac.txt"
@@ -34,6 +36,7 @@ with urllib.request.urlopen(sys.argv[1].rstrip('/')+'/api/summary',timeout=10) a
 assert d['meta']['mode']=='demo','Only benchmark an explicitly seeded synthetic snapshot'
 print('Synthetic dataset verified:',d['total'],'reports')
 PY
+  kubectl -n traffic exec deployment/traffic-api -c api -- python -c 'import os; from db.store import PostgresRepository; assert os.environ.get("DATA_MODE")=="live"; assert PostgresRepository(os.environ["DATABASE_URL"]).ready(); print("PostgreSQL-backed API verified")'
   kubectl -n traffic get hpa traffic-api -o json > "$OUT/hpa-original.json"
   kubectl -n traffic get deployment traffic-api -o jsonpath='{.spec.replicas}' > "$OUT/replicas-original.txt"
   image=$(kubectl -n traffic get deployment traffic-api -o jsonpath='{.spec.template.spec.containers[?(@.name=="api")].image}')

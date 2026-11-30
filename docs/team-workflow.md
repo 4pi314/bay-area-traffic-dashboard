@@ -1,3 +1,5 @@
+> November 30 update: Alaa has taken over remaining implementation. Original assignments below are historical. Use feat/alaa-final-readiness / PR #11; local recovery/security work and benchmark tooling are now completed by Alaa. Cloud measurements remain pending. Teammates should refrain from edits as requested; view-only permissions are not technically enforced. See access-status.md and final-cloud-session.md.
+
 # Team workflow and ownership
 
 Read [the first-session guide](team-start.md), AGENTS.md, [current status](status.md) and your assigned issue before changing code. The API, collector, database integration and deployment already exist; remaining tasks verify and improve this implementation.

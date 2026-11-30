@@ -6,21 +6,23 @@ A cloud-native Bay Area traffic incident dashboard using FastAPI, PostgreSQL and
 
 ## Current implementation
 
-- Dashboard with incident map/list, filters, source attribution and data freshness.
+- Responsive globe-to-Bay map introduction, 2D/list fallbacks, linked incidents, map-area/road/type/severity filters and truthful freshness.
 - API list/detail/summary endpoints, validation, pagination, health/readiness and Prometheus metrics.
 - PostgreSQL migrations, atomic snapshots, explicit synthetic seeding and separate reader/writer role setup.
 - HTTPS 511 collector: pagination validation, bounded retries, shared locking, rolling-hour request budget, persistent Retry-After cooldown and safe error output.
 - API and collector Dockerfiles, local Compose setup, CI tests against real PostgreSQL and Docker builds.
 - Reviewable GKE manifests, HPA, probes, PDB, NetworkPolicies, Ingress/TLS templates, monitoring dashboard and Locust workload.
 
-**Current state:** live 511, public HTTPS, GKE images, Grafana/API logging, pod recovery and a 120/120 rolling-restart retest were verified before cloud billing was disabled. The cloud is currently off; see [status](docs/status.md) and [pause/resume](docs/pause-resume.md). Remaining work includes measured benchmarks/HPA, a versioned image rollout/rollback, database restore/security evidence, map cleanup, review/merge and report/slides. The single database remains an availability limitation.
+**Current state (November 30):** Alaa completed the globe/map redesign, design-aligned API improvements, isolated PostgreSQL restore/security tests, benchmark/operator tooling and expanded tests (41 passed; 86% combined coverage). Earlier live GKE/HTTPS/Grafana/recovery evidence is retained. Cloud billing remains disabled. Measured GKE performance/HPA, final runtime checks and classroom delivery remain pending.
+
+Start with the [requirements audit](docs/requirements.md), [report draft](docs/final-report.md), [single-session Cloud Shell guide](docs/final-cloud-session.md) and [current status](docs/status.md). Main still contains the initial README until the cumulative PR is reviewed/merged. The single database remains an availability limitation.
 
 ## Start locally
 
 Start with [the teammate setup guide](docs/team-start.md) for the database-backed local workflow and assigned tasks. Use Python 3.12 or 3.13 for the simple in-memory demo below. Until the stacked PRs are reviewed/merged, clone the cumulative branch:
 
 ```sh
-git clone -b ops/pause-resume-handoff https://github.com/4pi314/bay-area-traffic-dashboard.git
+git clone -b feat/alaa-final-readiness https://github.com/4pi314/bay-area-traffic-dashboard.git
 cd bay-area-traffic-dashboard
 python -m venv .venv
 # Windows PowerShell: .venv\Scripts\Activate.ps1
@@ -37,7 +39,7 @@ python -m unittest discover -s tests -v
 
 Real PostgreSQL tests require TEST_DATABASE_URL naming a disposable database ending in _test. They explicitly skip without it. GitHub Actions supplies that service. Follow [the runbook](docs/runbook.md) for Compose, controlled live collection and GKE preparation.
 
-The current cumulative handoff is [PR #9](https://github.com/4pi314/bay-area-traffic-dashboard/pull/9). Local tasks and reviews can continue while GCP is off. Alaa coordinates reactivation; do not run provisioning/publishing scripts as part of initial setup.
+The current cumulative handoff is [PR #11](https://github.com/4pi314/bay-area-traffic-dashboard/pull/11). Local tasks and reviews can continue while GCP is off. Alaa coordinates reactivation; do not run provisioning/publishing scripts as part of initial setup.
 
 ## Collaboration and secrets
 
