@@ -49,6 +49,14 @@ def create_app(mode: str | None = None, repository=None) -> FastAPI:
         try:
             response = await call_next(request)
             status = response.status_code
+            # Non-secret instance identity makes Ingress distribution measurable.
+            response.headers["X-Traffic-Pod"] = os.environ.get("HOSTNAME", "local")
+            response.headers["X-Traffic-Version"] = os.environ.get("APP_VERSION", "unversioned")
+            response.headers["X-Content-Type-Options"] = "nosniff"
+            response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+            response.headers["X-Frame-Options"] = "DENY"
+            if request.url.path.startswith("/api/"):
+                response.headers["Cache-Control"] = "no-store"
             return response
         finally:
             route = getattr(request.scope.get("route"), "path", "unmatched")

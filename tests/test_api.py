@@ -49,6 +49,16 @@ class APIContractTests(unittest.TestCase):
         for path in ["/readyz", "/api/incidents", "/api/summary", "/api/incidents/demo-001"]:
             self.assertEqual(live.get(path).status_code, 503)
 
+    def test_instance_identity_and_security_headers(self):
+        from unittest.mock import patch
+        with patch.dict("os.environ", {"HOSTNAME": "traffic-api-test", "APP_VERSION": "test-version"}):
+            response = self.client.get("/api/summary")
+        self.assertEqual(response.headers["x-traffic-pod"], "traffic-api-test")
+        self.assertEqual(response.headers["x-traffic-version"], "test-version")
+        self.assertEqual(response.headers["cache-control"], "no-store")
+        self.assertEqual(response.headers["x-content-type-options"], "nosniff")
+        self.assertEqual(response.headers["x-frame-options"], "DENY")
+
     def test_frontend_and_health_available(self):
         self.assertEqual(self.client.get("/").status_code, 200)
         self.assertIn("Bay Area Traffic", self.client.get("/").text)

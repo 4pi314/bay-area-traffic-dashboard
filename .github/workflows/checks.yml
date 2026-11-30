@@ -30,7 +30,19 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements-dev.txt
-      - run: python -m unittest discover -s tests -v
+      - run: python -m coverage run --branch --source=app,collector,db -m unittest discover -s tests -v
+      - run: python -m coverage report --fail-under=80
+      - run: python -m coverage xml -o test-artifacts/coverage.xml
+      - name: Verify isolated synthetic PostgreSQL restore
+        run: |
+          if [ -x /usr/lib/postgresql/17/bin/pg_dump ]; then
+            export PATH="/usr/lib/postgresql/17/bin:$PATH"
+          else
+            sudo apt-get update -qq
+            sudo apt-get install -y postgresql-client-17
+            export PATH="/usr/lib/postgresql/17/bin:$PATH"
+          fi
+          python -m scripts.verify_database_recovery --output test-artifacts/database-recovery.json
       - run: for script in scripts/*.sh; do bash -n "$script" || exit 1; done
       - uses: azure/setup-kubectl@v4
         with:
@@ -55,8 +67,8 @@ jobs:
       - name: Browser smoke check
         run: |
           python -m pip install -r requirements-browser.txt
-          npm install --prefix "$RUNNER_TEMP/map-test" --ignore-scripts --no-audit --no-fund leaflet@1.9.4
-          LEAFLET_DIST="$RUNNER_TEMP/map-test/node_modules/leaflet/dist" python tests/browser_smoke.py
+          npm install --prefix "$RUNNER_TEMP/map-test" --ignore-scripts --no-audit --no-fund leaflet@1.9.4 maplibre-gl@5.7.1
+          LEAFLET_DIST="$RUNNER_TEMP/map-test/node_modules/leaflet/dist" MAPLIBRE_DIST="$RUNNER_TEMP/map-test/node_modules/maplibre-gl/dist" python tests/browser_smoke.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

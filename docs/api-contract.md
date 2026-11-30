@@ -30,3 +30,7 @@ Example demo metadata:
 ```
 
 Read a single active snapshot consistently per request. For cross-request list/summary consistency, the final frontend should compare snapshot IDs and retry once when they differ, or the backend team can propose a combined endpoint. Current frontend requests only the list and uses its total.
+
+## Instance and cache headers
+
+Responses include non-secret X-Traffic-Pod and X-Traffic-Version identifiers for sampled Ingress distribution/version checks. X-Traffic-Version is unversioned unless configured. API responses use Cache-Control: no-store. No source token, connection string or raw query string is logged by these headers.
