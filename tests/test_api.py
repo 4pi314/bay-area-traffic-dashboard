@@ -49,6 +49,15 @@ class APIContractTests(unittest.TestCase):
         for path in ["/readyz", "/api/incidents", "/api/summary", "/api/incidents/demo-001"]:
             self.assertEqual(live.get(path).status_code, 503)
 
+    def test_geographic_filter_and_road_summary(self):
+        data = self.client.get('/api/incidents?bbox=-122.5,37.7,-122.3,37.82').json()
+        self.assertEqual(data['total'], 1)
+        self.assertEqual(data['items'][0]['road'], 'US-101')
+        summary = self.client.get('/api/summary?road=US-101').json()
+        self.assertEqual(summary['by_road'], {'US-101': 2})
+        for value in ['nan,0,1,1', '1,1,0,0', '1,2,3', '-181,0,1,1']:
+            self.assertEqual(self.client.get('/api/incidents', params={'bbox': value}).status_code, 422)
+
     def test_instance_identity_and_security_headers(self):
         from unittest.mock import patch
         with patch.dict("os.environ", {"HOSTNAME": "traffic-api-test", "APP_VERSION": "test-version"}):

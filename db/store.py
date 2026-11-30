@@ -1,11 +1,14 @@
 """PostgreSQL snapshot persistence and a shared, durable collector budget."""
 
+import atexit
+from threading import Lock
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from uuid import uuid4
 
 import psycopg
+from psycopg_pool import ConnectionPool
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
@@ -31,12 +34,28 @@ def migrate(dsn):
         conn.execute(Path(__file__).with_name("schema.sql").read_text(), prepare=False)
 
 
+_api_pools = {}
+_api_pool_lock = Lock()
+
+def api_pool(dsn):
+    # One bounded pool per configured reader DSN/process. Six replicas use at
+    # most 36 reader connections, leaving room for collector/migrations.
+    with _api_pool_lock:
+        if dsn not in _api_pools:
+            pool = ConnectionPool(dsn, min_size=0, max_size=6, timeout=5,
+                                  kwargs={"autocommit": True, "row_factory": dict_row, "connect_timeout": 5},
+                                  open=True)
+            atexit.register(pool.close)
+            _api_pools[dsn] = pool
+        return _api_pools[dsn]
+
+
 class PostgresRepository:
     def __init__(self, dsn):
         self.dsn = dsn
 
     def ready(self):
-        with connect(self.dsn) as conn:
+        with api_pool(self.dsn).connection() as conn:
             version = conn.execute("SELECT version FROM schema_version WHERE version=1").fetchone()
             state = conn.execute("SELECT singleton FROM collection_state WHERE singleton=1").fetchone()
             conn.execute("SELECT id FROM incidents LIMIT 0")
@@ -44,7 +63,7 @@ class PostgresRepository:
             return bool(version and state)
 
     def snapshot(self):
-        with connect(self.dsn) as conn, conn.transaction():
+        with api_pool(self.dsn).connection() as conn, conn.transaction():
             conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
             row = conn.execute("""
                 SELECT s.*, c.last_outcome FROM collection_state c
@@ -60,7 +79,7 @@ class PostgresRepository:
             ), [Incident.model_validate(item["data"]) for item in items]
 
     def monitoring(self):
-        with connect(self.dsn) as conn:
+        with api_pool(self.dsn).connection() as conn:
             row = conn.execute("""SELECT s.fetched_at,c.last_outcome,
                 (SELECT count(*) FROM request_attempts WHERE attempted_at > clock_timestamp()-interval '1 hour') AS attempts
                 FROM collection_state c LEFT JOIN snapshots s ON s.id=c.active_snapshot_id

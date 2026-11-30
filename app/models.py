@@ -44,5 +44,6 @@ class IncidentDetail(BaseModel):
 class Summary(BaseModel):
     meta: SnapshotMeta
     total: int
+    by_road: dict[str, int] = Field(default_factory=dict)
     by_type: dict[str, int]
     by_severity: dict[str, int]

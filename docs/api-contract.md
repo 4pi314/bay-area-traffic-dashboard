@@ -13,7 +13,7 @@ Every successful data response includes `meta`: `mode` (`demo` or `live`), `sour
 | GET / | Dashboard HTML |
 | GET /api/incidents | `{meta, items, total, limit, offset}` |
 | GET /api/incidents/{id} | `{meta, item}`; 404 when absent in active snapshot |
-| GET /api/summary | `{meta, total, by_type, by_severity}` using same filters |
+| GET /api/summary | `{meta, total, by_road, by_type, by_severity}` using same filters |
 | GET /healthz | Process liveness; `{status:"ok"}` |
 | GET /readyz | Demo explicitly says DB disconnected; database mode checks schema/tables and permits an initialized empty store |
 | GET /docs | Generated interactive API specification |
@@ -34,3 +34,5 @@ Read a single active snapshot consistently per request. For cross-request list/s
 ## Instance and cache headers
 
 Responses include non-secret X-Traffic-Pod and X-Traffic-Version identifiers for sampled Ingress distribution/version checks. X-Traffic-Version is unversioned unless configured. API responses use Cache-Control: no-store. No source token, connection string or raw query string is logged by these headers.
+
+List and summary also accept optional bbox=west,south,east,north in WGS84 degrees. Bounds must be finite and ordered within valid longitude/latitude ranges; malformed bounds return 422. Geographic filtering happens before pagination. Summary adds by_road counts. API readers use a process-local bounded pool of at most six connections with a five-second checkout timeout.

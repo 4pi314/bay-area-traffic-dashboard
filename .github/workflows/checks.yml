@@ -35,13 +35,18 @@ jobs:
       - run: python -m coverage xml -o test-artifacts/coverage.xml
       - name: Verify isolated synthetic PostgreSQL restore
         run: |
-          if [ -x /usr/lib/postgresql/17/bin/pg_dump ]; then
-            export PATH="/usr/lib/postgresql/17/bin:$PATH"
-          else
-            sudo apt-get update -qq
-            sudo apt-get install -y postgresql-client-17
-            export PATH="/usr/lib/postgresql/17/bin:$PATH"
-          fi
+          mkdir -p "$RUNNER_TEMP/pg-tools" "$RUNNER_TEMP/pg-recovery"
+          export TMPDIR="$RUNNER_TEMP/pg-recovery"
+          for tool in pg_dump pg_restore; do
+            cat > "$RUNNER_TEMP/pg-tools/$tool" <<'SH'
+          #!/usr/bin/env bash
+          exec docker run --rm --network host --user "$(id -u):$(id -g)" \
+            -e PGHOST -e PGPORT -e PGDATABASE -e PGUSER -e PGPASSWORD \
+            -v "$TMPDIR:$TMPDIR" postgres:17 "$(basename "$0")" "$@"
+          SH
+            chmod +x "$RUNNER_TEMP/pg-tools/$tool"
+          done
+          export PATH="$RUNNER_TEMP/pg-tools:$PATH"
           python -m scripts.verify_database_recovery --output test-artifacts/database-recovery.json
       - run: for script in scripts/*.sh; do bash -n "$script" || exit 1; done
       - uses: azure/setup-kubectl@v4

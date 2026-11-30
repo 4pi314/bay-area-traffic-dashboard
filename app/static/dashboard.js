@@ -185,7 +185,7 @@ function renderReports(fit = false) {
     const focus = document.createElement('span'); focus.className = 'map-focus'; focus.textContent = mapView && Number.isFinite(item.latitude) && Number.isFinite(item.longitude) ? 'Locate on map' : 'Location unavailable';
     bottom.append(time, focus); row.append(meta, heading, bottom); byId('incidents').append(row); addPoint(item, kind);
   }
-  byId('stat-total').textContent = area ? displayed.length : total;
+  byId('stat-total').textContent = total;
   byId('list-count').textContent = displayed.length;
   for (const kind of Object.keys(counts)) byId('stat-' + kind).textContent = counts[kind];
   const partial = total > items.length;
@@ -258,8 +258,10 @@ byId('area-filter').addEventListener('click', () => {
   if (!mapView) return;
   if (flightRunning) finishFlight();
   const bounds = mapView.map.getBounds();
-  area = area ? undefined : {west: bounds.getWest(), east: bounds.getEast(), north: bounds.getNorth(), south: bounds.getSouth()};
-  byId('area-filter').setAttribute('aria-pressed', String(Boolean(area))); byId('area-filter').textContent = area ? 'Clear map area ×' : 'Search this map area'; renderReports();
+  area = area ? undefined : {west: Math.max(-180, bounds.getWest()), east: Math.min(180, bounds.getEast()), north: Math.min(90, bounds.getNorth()), south: Math.max(-90, bounds.getSouth())};
+  if (area && area.west < area.east && area.south < area.north) appliedQuery.set('bbox', [area.west, area.south, area.east, area.north].join(','));
+  else { area = undefined; appliedQuery.delete('bbox'); }
+  byId('area-filter').setAttribute('aria-pressed', String(Boolean(area))); byId('area-filter').textContent = area ? 'Clear map area ×' : 'Search this map area'; refresh();
 });
 initializeMap(); refresh();
 window.setInterval(() => {if (!document.hidden) refresh(pageOffset, true);}, 120000);

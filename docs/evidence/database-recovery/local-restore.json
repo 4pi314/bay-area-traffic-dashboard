@@ -1,7 +1,7 @@
 {
   "completed_by": "Alaa Alahmad",
   "environment": "isolated local synthetic PostgreSQL; not GKE",
-  "tested_at": "2026-11-30T21:03:20.605481+00:00",
+  "tested_at": "2026-11-30T21:07:50.338337+00:00",
   "checks": {
     "fresh_restore_matches": true,
     "reader_write_rejected": true,
@@ -10,17 +10,17 @@
     "synthetic_provenance_preserved": true
   },
   "postgresql_version": "PostgreSQL 17.12 (Debian 17.12-0+deb13u1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
-  "restore_seconds": 0.0222,
+  "restore_seconds": 0.0272,
   "before": {
     "snapshots": 1,
     "incidents": 5,
-    "active_snapshot_id": "f9443002-1b23-4ae2-85af-a3f691d5c6f5",
+    "active_snapshot_id": "69657d29-7489-45b1-9d2a-34e7feef8849",
     "outcome": "success"
   },
   "after": {
     "snapshots": 1,
     "incidents": 5,
-    "active_snapshot_id": "f9443002-1b23-4ae2-85af-a3f691d5c6f5",
+    "active_snapshot_id": "69657d29-7489-45b1-9d2a-34e7feef8849",
     "outcome": "success"
   },
   "status": "passed"

@@ -1,4 +1,8 @@
 import os
+import math
+import json
+import logging
+import sys
 import time
 from collections import Counter
 from pathlib import Path
@@ -27,6 +31,13 @@ def create_app(mode: str | None = None, repository=None) -> FastAPI:
     dsn = os.environ.get("DATABASE_URL")
     repo = repository if repository is not None else DemoRepository() if mode == "demo" else PostgresRepository(dsn) if dsn else None
     metrics = Metrics()
+    request_log = logging.getLogger("traffic.requests")
+    if not request_log.handlers:
+        handler = logging.StreamHandler(sys.stdout)
+        handler.setFormatter(logging.Formatter("%(message)s"))
+        request_log.addHandler(handler)
+        request_log.setLevel(logging.INFO)
+        request_log.propagate = False
     static = Path(__file__).with_name("static")
     app.mount("/static", StaticFiles(directory=static), name="static")
 
@@ -62,21 +73,38 @@ def create_app(mode: str | None = None, repository=None) -> FastAPI:
             route = getattr(request.scope.get("route"), "path", "unmatched")
             if route != "/metrics":
                 metrics.requests.labels(request.method, route, str(status)).inc()
-                metrics.latency.labels(request.method, route).observe(time.monotonic()-started)
+                elapsed = time.monotonic()-started
+                metrics.latency.labels(request.method, route).observe(elapsed)
+                if route.startswith("/api/"):
+                    request_log.info(json.dumps({"event": "api_request", "method": request.method,
+                                               "route": route, "status": status,
+                                               "duration_ms": round(elapsed*1000, 3)}))
 
     def filters(
         road: Annotated[str | None, Query(max_length=80)] = None,
         type: IncidentType | None = None,
         severity: Severity | None = None,
+        bbox: Annotated[str | None, Query(max_length=160)] = None,
     ):
-        return road, type, severity
+        bounds = None
+        if bbox is not None:
+            try:
+                west, south, east, north = [float(v) for v in bbox.split(",")]
+                if not all(math.isfinite(v) for v in (west, south, east, north)) or not (-180 <= west < east <= 180 and -90 <= south < north <= 90):
+                    raise ValueError()
+                bounds = west, south, east, north
+            except ValueError:
+                raise HTTPException(422, "bbox must be west,south,east,north with valid ordered WGS84 bounds") from None
+        return road, type, severity, bounds
 
     def selected(items, spec):
-        road, kind, severity = spec
+        road, kind, severity, bounds = spec
         return [i for i in items if
                 (not road or road.strip().casefold() in i.road.casefold())
                 and (not kind or i.type == kind)
-                and (not severity or i.severity == severity)]
+                and (not severity or i.severity == severity)
+                and (not bounds or (i.longitude is not None and i.latitude is not None
+                     and bounds[0] <= i.longitude <= bounds[2] and bounds[1] <= i.latitude <= bounds[3]))]
 
     @app.get("/", include_in_schema=False)
     def index():
@@ -137,6 +165,7 @@ def create_app(mode: str | None = None, repository=None) -> FastAPI:
         meta, items = snapshot
         found = selected(items, spec)
         return Summary(meta=meta, total=len(found),
+                       by_road=dict(Counter(i.road for i in found)),
                        by_type=dict(Counter(i.type for i in found)),
                        by_severity=dict(Counter(i.severity for i in found)))
 
