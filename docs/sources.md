@@ -1,6 +1,6 @@
 # Sources and data-use notes
 
-Reviewed November 30, 2026. Earlier operator evidence verifies live collection and HTTPS; final redesigned deployment remains pending.
+Reviewed November 30, 2026. Recorded deployment evidence verifies live collection, trusted HTTPS, the redesigned dashboard and measured API scale-out.
 
 | Source | Design use / limitation |
 | --- | --- |

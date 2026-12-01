@@ -1,72 +1,86 @@
-# Bay Area Traffic Dashboard — project report draft
+# Bay Area Traffic Dashboard
 
-CS571 Cloud Computing Infrastructure · Fall 2026  
-Team: Alaa Alahmad, Omar Darboe, Abdoulie E Bah, Mamadou Jallow  
-Updated November 30, 2026 · **Cloud results and final rehearsal pending**
+Project Report
 
-## Problem and scope
+CS571(A) - Cloud Computing Infrastructure
+Fall 2026 | Professor Viraj Phanse
+Implementation and ongoing maintenance: Alaa Alahmad
+November 30, 2026
 
-The application presents reported Bay Area road incidents, closures and construction from 511 SF Bay through a searchable map and API. It is an incident-reporting dashboard, not a complete traffic-speed or navigation service. Coverage follows the upstream major-highway feed across the nine-county region. Severity may legitimately be unknown.
+## 1. Project overview
 
-## Architecture and deployment
+The Bay Area Traffic Dashboard displays reported road incidents, construction and closures from 511 SF Bay. Users explore a map, select incident details and filter by road, event type, severity and map area. Source acknowledgement, collection time and data freshness appear in the interface. The public application is https://bay-traffic.34-55-172-0.sslip.io/.
 
-A browser uses same-origin FastAPI endpoints behind Traefik Ingress and cert-manager Let's Encrypt TLS. Stateless API replicas read an active snapshot in PostgreSQL through a bounded six-connection pool per process. An independent Kubernetes CronJob collects 511 data every two minutes. Advisory locking, persistent request accounting and atomic publication prevent duplicate collectors or partial snapshots. PostgreSQL is a single StatefulSet with persistent storage; this is the principal availability limitation.
+## 2. Architecture and Kubernetes deployment
 
-GKE Standard uses two e2-standard-2 GCE workers in us-central1-a. A separate e2-small administrative/tooling VM supports operational tasks and proposed load generation. API and collector images are built with Docker and stored in Artifact Registry; this is the supported replacement for the course's older GCR terminology. HPA requests 2–6 API replicas with a 60% CPU target. Metrics Server supports HPA; Prometheus/Grafana provide application and infrastructure dashboards, and container logs are ingested by Cloud Logging. There is no automatic cloud deployment from CI.
+A browser connects over HTTPS through Traefik Ingress and a Kubernetes Service to stateless FastAPI replicas. API replicas share an active snapshot in PostgreSQL. A separate collector obtains and validates provider data, then publishes complete snapshots atomically. Docker images reside in Artifact Registry. The GKE deployment uses two e2-standard-2 workers in us-central1-a.
 
-## Data and correctness
+| Component | Implementation |
+| --- | --- |
+| API | FastAPI Deployment, Service, probes and bounded six-connection reader pool per process |
+| Database | PostgreSQL StatefulSet and bound 5 GiB persistent volume |
+| Collection | CronJob every two minutes, shared lock, request budget and atomic snapshot publication |
+| Schema setup | Kubernetes Job using the migration entrypoint |
+| Public access | Traefik Ingress, DNS and cert-manager TLS certificate |
+| Autoscaling | CPU HPA, 60% requested-CPU target, 2-6 replicas |
+| Monitoring | Prometheus, Grafana, node-exporter DaemonSet and Cloud Logging |
 
-The collector accepts only validated HTTPS pagination on the provider host, applies bounded retries and persists Retry-After cooldowns. Its rolling-hour budget is 45 outbound attempts including pages and retries, below the documented default provider limit of 60 per 3,600 seconds. Large multi-page feeds can consume that budget sooner than a two-minute schedule suggests. The previous valid snapshot survives collection failure. The API exposes collection outcome, source, fetched timestamp, snapshot ID and stale status. Ten minutes is the planned freshness threshold.
+The deployment definitions are included in k8s/.
 
-The list API supports pagination and road/type/severity/bounding-box filters; summaries include road/type/severity counts. Unknown upstream values remain explicit. Synthetic fixtures are labelled demo and are used for repeatable tests and load generation. Browser refreshes read cached application data and never invoke 511 directly.
+## 3. Data collection and dashboard
 
-## Frontend
+The collector applies HTTPS host validation, bounded retries, pagination checks and a shared rolling-hour budget of 45 outbound attempts. Snapshot publication is transactional. Previous valid data remains available after a collection failure, and the API exposes its timestamp and stale status. Browser refreshes read the application snapshot. The frontend includes a skippable globe-to-Bay introduction, reduced-motion handling, a 2D fallback and an incident list. OpenStreetMap and Esri imagery retain attribution. Incident metadata identifies 511 as its source; unknown upstream severity remains explicit.
 
-The redesigned responsive interface includes a skippable Earth-to-Bay camera introduction, road shortcuts, map-area filtering, incident details and linked markers. Reduced-motion preference skips the animation. MapLibre provides the WebGL globe; Leaflet provides a 2D fallback, and a readable incident list remains if map libraries cannot load. Streets use OpenStreetMap and aerial imagery uses Esri World Imagery with attribution. Historical imagery does not indicate traffic freshness. Real tile availability must be checked on deployment; deterministic CI substitutes test tiles and never bulk-loads public tile services.
+## 4. Verification and recovery evidence
 
-## Reliability and security
+| Check | Recorded result |
+| --- | --- |
+| Python verification | 41 passing tests with real PostgreSQL; 86% combined line/branch coverage |
+| Browser verification | WebGL, fallback, reduced motion, filters, area selection, refresh retention and mobile layout checks |
+| Database restore | Isolated PostgreSQL archive restored; counts, active snapshot, API reads and role grants checked |
+| Public load distribution | 60 successful responses, split 30 per API replica, zero missing pod identities |
+| Single-pod replacement | 90/90 sampled requests returned HTTP 200 |
+| Initial rolling restart | 89/90 successful samples, with one timeout |
+| Restart after configuration improvements | 120/120 successful sampled requests |
+| HPA scale-out | Events record scale-out to four and then six replicas |
 
-Readiness checks database/schema availability while liveness checks the API process. Deployment updates use maxUnavailable 0 and maxSurge 1, stable readiness, per-revision hostname spread, a 15-second preStop delay and a 45-second termination budget. The two-worker spread configuration needs both workers to remain schedulable. A startup probe allows initialization without early liveness restarts.
+Deployment settings include maxUnavailable 0, maxSurge 1, stable readiness, per-revision hostname spread, a 15-second preStop delay and a 45-second shutdown budget. The included recovery CSVs retain both the initial run and the retest. The database restore exercise used a disposable local PostgreSQL database and synthetic data. It checked reader mutation denial and restricted collector grants.
 
-API and collector run as non-root. Reader and collector roles are separate; restore tests verify reader mutation denial and restricted writer grants. Kubernetes Secrets are not exported into the repository. Requests use validated parameters and parameterized SQL. Redacted structured API logs record route templates, status and duration without tokens, raw queries or bodies. NetworkPolicy/RBAC configuration and non-public metrics paths require final runtime verification.
+## 5. Performance benchmarking
 
-## Verification and evidence
+Locust 2.43.3 ran from Cloud Shell against the public HTTPS API. Each run lasted approximately two minutes including ramp-up, at 50, 100 and 200 concurrent users. HPA was enabled and the live collector continued its regular schedule. The request task mix was incident list, filtered list and summary in a 4:2:1 ratio, with 0.2-1.0 second user wait time. Load-test requests targeted the application API.
 
-| Check | Actual outcome | Qualification |
-| --- | --- | --- |
-| Python tests | 41 passed with PostgreSQL 17.12 | Combined line/branch coverage 86%; chosen CI minimum 80% |
-| Browser smoke | Passed | Real headless WebGL; fallback, reduced motion, filters, area, selection, refresh retention and mobile overflow; mocked raster tiles |
-| Isolated DB restore | Passed | Archive restored to a separate disposable DB; snapshots, incidents, active ID, grants and API verified |
-| Single pod recovery | 90/90 sampled requests HTTP 200 | Earlier operator-supplied evidence |
-| Initial rolling restart | 89/90 HTTP 200; one timeout | Cause not proven; retained rather than concealed |
-| Mitigated restart retest | 120/120 successful samples | Earlier operator CSV, 2026-11-23 06:41:28–06:43:51 UTC |
-| Small local Locust smoke | Passed; raw CSV retained | Two users, five measured seconds; not a GKE performance result |
-| Docker/manifest checks | Passed in CI before final browser timing fix | Confirm latest PR check before acceptance |
+| Users | Requests | Failures | Failure rate | Requests/s | Mean ms | p95 ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| 50 | 8,355 | 7 | 0.084% | 70.66 | 81.08 | 94 |
+| 100 | 15,002 | 14 | 0.093% | 125.76 | 164.81 | 150 |
+| 200 | 22,887 | 16 | 0.070% | 191.76 | 359.13 | 580 |
 
-A successful sampled test does not establish a formal uptime guarantee. The isolated restore's short pg_restore duration excludes provisioning, credentials, application startup and DNS; it is not a cloud recovery-time objective.
+Statistics come from the Aggregated rows of the supplied CSVs. CSV snapshots and final console totals can differ slightly because CSV writes are periodic. The same exported CSV basis is used throughout this report. Raw CSVs, request histories and failure details are included in docs/evidence/performance/gke-20261201/.
 
-## Performance evaluation — results to fill from Cloud Shell
+The 100-user run recorded p95 of 150 ms and 0.093% failures, within the proposed 500 ms and 1% thresholds for that run. At 200 users, throughput reached 191.76 requests/s and p95 rose to 580 ms. All recorded failures in the failure CSVs are DNS resolution errors (gaierror -2/-3), included in the end-to-end failure rate. Some requests incurred long delays, with recorded maximum times around 15-35 seconds.
 
-Use a controlled synthetic PostgreSQL snapshot; suspend the provider collector and preserve the live backup. Run from a separate GCE generator where possible. Separate at least 60 seconds warm-up from each ten-minute measured run. Capture immutable image, dataset ID, generator configuration, raw Locust CSVs and simultaneous HPA/CPU/replica samples.
+HPA scaled the API from two to four and then six replicas. The supplied final HPA observation shows six current and desired replicas, 314% CPU utilization relative to requests against a 60% target, and ScalingLimited=True at the configured maximum. These measurements describe the submitted test windows and environment.
 
-| Configuration | Concurrent users | Measured duration | Throughput / p95 / errors | Scaling evidence |
-| --- | --- | --- | --- | --- |
-| Fixed one API replica | 50, 100, 200 | 600 seconds each | Pending actual GKE run | Not applicable |
-| Fixed two API replicas | 50, 100, 200 | 600 seconds each | Pending actual GKE run | Per-pod distribution pending |
-| HPA 2–6 replicas | 50, 100, 200 | 600 seconds each | Pending actual GKE run | Scale-out/scale-down pending |
+## 6. Monitoring, security and automation
 
-The proposal targets p95 below 500 ms and error rate below 1% at 100 users. These are targets, not achieved results. A configured HPA does not establish that load reached the CPU threshold. Record before/after tuning with the same workload and explain any differences in dataset, generator or environment.
+Grafana records API request rates, histogram latency, server errors, snapshot age, available replicas, CPU, memory and storage connectivity. The screenshots show scale-out to six replicas, increased resource use under demand and storage connectivity at 1. The server 5xx graph displays zero during the illustrated window. Client DNS failures remain visible in Locust because they occur outside the server's HTTP error counter.
 
-## Information literacy, sources and attribution
+The implementation includes non-root container settings, Kubernetes Secret references, typed input validation, parameterized SQL, separate PostgreSQL reader/collector roles, bounded connection pools and redacted request logs. NetworkPolicy and service-account definitions are included as configuration. The isolated PostgreSQL checks verify read/write separation and denied operations. Automation includes the collector schedule, HPA, health probes and GitHub Actions test/build checks.
 
-The information-literacy mapping is recorded in requirements.md. Primary sources and dated design decisions are in sources.md. 511 supplies incident data, OpenStreetMap supplies street tiles and Esri supplies aerial imagery. The application retains visible attribution, limits provider requests and excludes provider/tile hosts from benchmark targets. No raw token or private database backup is included in the report or repository.
+## 7. Code and documentation
 
-Original task assignments remain in GitHub/Trello. Alaa Alahmad completed the November 30 frontend, API design alignment, test coverage expansion, isolated recovery/security verification, benchmark/operator tooling and report/presentation preparation with AI assistance. Original assignee names do not imply those individuals authored this new work. Earlier team contributions should be credited only where supported by commits or agreed records. All presenters must understand the implementation and comply with the professor's AI disclosure policy.
+The repository contains the Python API, collector, database code, frontend, Dockerfiles, Kubernetes manifests, monitoring configurations, load-test tools and tests. The CI workflow is .github/workflows/checks.yml. Setup instructions are in README.md. Architecture, API contract, operational instructions and sources are in docs/.
 
-## Cost control and limitations
+Repository: https://github.com/4pi314/bay-area-traffic-dashboard
+Implementation branch: feat/alaa-final-readiness
+Pull request: https://github.com/4pi314/bay-area-traffic-dashboard/pull/11
+Recorded CI run: https://github.com/4pi314/bay-area-traffic-dashboard/actions/runs/46515459864
 
-Project billing was unlinked after the earlier demo; reactivation may require rebuilding resources. VM stopping alone would not remove all GKE, storage, address and load-balancer charges. No billing or cloud deployment was performed during the November 30 implementation. Backup and cost review precede reactivation. The single database, upstream availability/coverage, third-party map services and node capacity limit availability and scaling.
+Alaa Alahmad developed and verified the implementation, with AI assistance during development and documentation. The original course coordination and commit history are retained.
 
-## Submission checklist
+## 8. Evidence and data attribution
 
-Follow final-cloud-session.md, insert real measurements and runtime evidence above, update slides, rehearse the live demo, review the cumulative PR and submit the report/code/presentation through the required course channel. Until those steps occur, this report remains a draft rather than a claim of full project acceptance.
+Measured CSVs and replica samples are under docs/evidence/performance/gke-20261201/. Screenshots are under docs/assets/. Earlier recovery and isolated database-restore records are under docs/evidence/. Data acknowledgement credits 511.org; OpenStreetMap supplies street tiles and Esri World Imagery supplies aerial imagery. References are in docs/sources.md.
+
+The load runs were short, HPA-enabled experiments including ramp-up. They do not prove sustained capacity, a controlled fixed-replica comparison or scale-down behavior. A single PostgreSQL instance remains an availability limitation.

@@ -1,6 +1,6 @@
 # Database restore and security verification
 
-Original assignment: Abdoulie E Bah. Completed by Alaa Alahmad on November 30, 2026, with AI assistance. The original assignee remains in the task history. This is isolated local verification, not a claim of a restored GKE deployment.
+Completed by Alaa Alahmad on November 30, 2026, with AI assistance. This is isolated local verification; the original assignment is preserved in project history.
 
 ## Actual recovery exercise
 
@@ -31,8 +31,8 @@ The helper refuses non-local hosts and database names without _test. Passwords r
 | Input safety | Typed query validation and parameterized SQL | Unit/integration tests |
 | Pool bounds | Six reader connections per API process, five-second checkout timeout | Implementation and DB tests |
 
-## Remaining operator checks
+## Verification scope
 
-The downloaded cloud backup was inspected previously, but it has not been restored into GKE here. Reactivate/recreate the project services, restore into a fresh isolated target first, bootstrap grants and compare counts before switching the shared application. Capture GKE DB restart persistence, runtime RBAC/NetworkPolicy checks and measured full-service recovery separately. Use docs/final-cloud-session.md.
+The downloaded cloud backup was inspected previously, but it has not been restored into GKE here. For a future cloud restore, use a fresh isolated target, bootstrap grants and compare counts before switching the shared application. GKE DB restart persistence, runtime RBAC/NetworkPolicy checks and full-service recovery require their own evidence.
 
 One PostgreSQL instance remains a single point of availability failure. Multiple API replicas, node spreading and PDBs do not make the database highly available. The local restore proves the procedure on synthetic data, not a regional failover or recovery guarantee.

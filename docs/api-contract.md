@@ -21,7 +21,7 @@ Every successful data response includes `meta`: `mode` (`demo` or `live`), `sour
 
 List and summary filters: `road` (optional case-insensitive substring, max 80 characters), `type` (`collision`, `closure`, `construction`, `other`) and `severity` (`minor`, `moderate`, `major`, `severe`, `unknown`). List pagination uses `limit` (1–200, default 100) and `offset` (>=0, default 0), after filtering, in public-ID order. Invalid input returns 422; offset beyond results returns an empty list with the correct total.
 
-An incident has `id` (URL-safe public string), `road`, `type`, `severity`, `headline`, nullable `latitude` and `longitude`, and nullable `source_updated_at`. Coordinates use WGS84 degrees; the collector validates supported source geometry and retains it in PostgreSQL while exposing its first coordinate as a representative map point. Unknown upstream severity maps to `unknown`. Authenticated provider compatibility still requires a real response check.
+An incident has `id` (URL-safe public string), `road`, `type`, `severity`, `headline`, nullable `latitude` and `longitude`, and nullable `source_updated_at`. Coordinates use WGS84 degrees; the collector validates supported source geometry and retains it in PostgreSQL while exposing its first coordinate as a representative map point. Unknown upstream severity maps to `unknown`. Authenticated live collection was recorded during the GKE demonstration.
 
 Example demo metadata:
 

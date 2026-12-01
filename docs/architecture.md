@@ -1,6 +1,6 @@
 # Architecture agreement
 
-Status: application, collector and PostgreSQL integration are implemented and tested; GCP deployment is proposed and has not been performed. Authenticated 511 verification remains pending.
+Status: implemented and demonstrated on GKE. The recorded deployment includes public trusted HTTPS, live 511 collection, shared PostgreSQL snapshots and HPA scale-out. See [performance evidence](performance.md) for measured scope.
 
 ## Request and data paths
 
@@ -10,15 +10,15 @@ The collector runs as a Kubernetes CronJob every two minutes. It alone calls 511
 
 ## Deployment components
 
-| Component | Planned workload / storage | Current implementation |
+| Component | Workload / storage | Current implementation |
 | --- | --- | --- |
-| Dashboard and API | Stateless Deployment + Service + HPA | Application tested; manifests rendered, cluster validation pending |
-| Collector | CronJob, Forbid overlapping executions plus database lock | Implemented with simulated-provider tests; live check pending |
+| Dashboard and API | Stateless Deployment + Service + HPA | Running API replicas and HPA scale-out recorded |
+| Collector | CronJob, Forbid overlapping executions plus database lock | Live collection and two-minute freshness resets recorded |
 | PostgreSQL | Single StatefulSet + persistent volume, migration Job | Integration and role-isolation tests passed in CI |
-| Ingress / certificates | Traefik Ingress and cert-manager / Let's Encrypt | Templates provided; DNS and issuance pending |
-| Metrics | Prometheus and Grafana, restricted access | Metrics implemented; dashboard/monitoring configuration provided |
-| Logs | Fixed collector JSON outcomes and Google Cloud Logging | Safe outcome output implemented; cloud verification pending |
-| Images | Versioned Docker images in Artifact Registry | Both Docker images built in CI; registry push pending |
+| Ingress / certificates | Traefik Ingress and cert-manager / Let's Encrypt | Public trusted HTTPS and certificate readiness recorded |
+| Metrics | Prometheus and Grafana, restricted access | Working Grafana screenshots and metrics recorded |
+| Logs | Fixed collector JSON outcomes and Google Cloud Logging | Structured API/collector outcomes and earlier Cloud Logging evidence |
+| Images | Versioned Docker images in Artifact Registry | CI-built images and Artifact Registry deployment recorded |
 
 Use Artifact Registry in place of the assignment's retired Container Registry. Use maintained Traefik rather than the retired community ingress-nginx controller. Preserve the required Kubernetes Ingress demonstration. Sources are in sources.md.
 
@@ -32,6 +32,6 @@ Retain fetch/source timestamps and mark snapshots stale after ten minutes. A fai
 
 ## Security and scope
 
-Keep the provider token server-side. Non-root application images and reader/writer bootstrap are implemented; RBAC and NetworkPolicies are supplied as cluster templates. TLS still requires a verified hostname and certificate issuance. The repository contains Kubernetes configuration but no automatically executed paid provisioning. The final deployment must verify these boundaries rather than assuming the YAML proves them.
+Keep the provider token server-side. Non-root application images and reader/writer bootstrap are implemented; RBAC and NetworkPolicies are supplied as cluster templates. The recorded deployment used a verified hostname and trusted certificate. The repository contains Kubernetes configuration but no automatically executed paid provisioning. The final deployment must verify these boundaries rather than assuming the YAML proves them.
 
-Core scope: major-highway incidents, road works, closures, filters, source/freshness display and scalable deployment. Route optimization, reliable travel-time prediction and citywide sensor coverage are outside the agreed core scope. No claim of 100% grading or production availability follows from this architecture alone.
+Core scope: major-highway incidents, road works, closures, filters, source/freshness display and scalable deployment. Route optimization, reliable travel-time prediction and citywide sensor coverage are outside the agreed core scope. The demonstration does not establish a production availability guarantee.

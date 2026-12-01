@@ -1,6 +1,6 @@
 # Runbook — local integration and GCP deployment
 
-For a fresh GCP deployment, start with [the Cloud Shell instructions](cloud-shell-next.md). The school project has billing disabled. The personal deployment and public HTTPS endpoint require verification in Cloud Shell.
+The recorded deployment is described in [architecture](architecture.md) and [performance](performance.md). For a new deployment, inspect the provisioning plan and use your own project, credentials and billing account. Review current cloud state before running any mutation.
 
 ## Local demo and database integration
 
@@ -135,7 +135,7 @@ The live inspection, server-side patch dry run and configuration rollout complet
 
 ## Requested billing stop and later resumption
 
-Use [the pause/resume handoff](pause-resume.md) and scripts/export-resume-backup.sh before unlinking the personal project from billing. Stop status is unconfirmed until the operator supplies billingEnabled false. Export/download first; some resources can be removed while billing is disabled. Re-enabling can require a rebuild and a changed hostname. Do not delete the project or close the account. Keep source review branches, screenshots, retest CSVs and the private off-cloud database backup. Export is not proof of a tested restore. The prepared group message is in [group-update.md](group-update.md).
+Use [the pause/resume handoff](pause-resume.md) and scripts/export-resume-backup.sh before unlinking the personal project from billing. Stop status is unconfirmed until the operator supplies billingEnabled false. Export/download first; some resources can be removed while billing is disabled. Re-enabling can require a rebuild and a changed hostname. Do not delete the project or close the account. Keep source review branches, screenshots, retest CSVs and the private off-cloud database backup. Export is not proof of a tested restore.
 
 ### Billing stop confirmed
 

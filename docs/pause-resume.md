@@ -1,3 +1,5 @@
+> Historical pause/resume procedure. The demonstration was subsequently reactivated and submitted; see [current status](status.md). Check present cloud state before applying any step. Private backups and billing account details are not stored in this repository.
+
 # Pause, billing stop and resumption handoff
 
 ## Current state
@@ -54,7 +56,6 @@ The required result is billingEnabled: false. The operator supplied the required
 
 ## Group handoff
 
-The core technical build is approximately 80% complete as a subjective planning estimate. There is no verified 80% score or weighted final-deliverable completion calculation. See docs/requirements.md for evidence and remaining work, and docs/group-update.md for the copyable message. BJ retains performance/HPA ownership; the Omar/Abdoulie split in that message is a proposal awaiting their confirmation.
 
 ## Lighter pause for a future short break
 

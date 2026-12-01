@@ -1,0 +1,7 @@
+Method,Name,Error,Occurrences
+GET,/api/incidents,"gaierror(-3, 'Temporary failure in name resolution')",4
+GET,/api/incidents,"gaierror(-2, 'Name or service not known')",5
+GET,/api/summary,"gaierror(-2, 'Name or service not known')",1
+GET,/api/summary,"gaierror(-3, 'Temporary failure in name resolution')",1
+GET,/api/incidents (filtered),"gaierror(-2, 'Name or service not known')",2
+GET,/api/incidents (filtered),"gaierror(-3, 'Temporary failure in name resolution')",1

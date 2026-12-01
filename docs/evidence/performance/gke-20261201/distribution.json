@@ -1,0 +1,13 @@
+{
+  "completed_by": "Alaa Alahmad",
+  "checked_at": "2026-12-01T00:34:07.094745+00:00",
+  "samples": 60,
+  "failures": 0,
+  "missing_identity": 0,
+  "requests_by_pod": {
+    "traffic-api-dd5fd95c-bvjln": 30,
+    "traffic-api-dd5fd95c-8m7nq": 30
+  },
+  "multiple_replicas_observed": true,
+  "interpretation": "Observes sampled responses only; not a guarantee of uniform distribution or zero downtime."
+}
