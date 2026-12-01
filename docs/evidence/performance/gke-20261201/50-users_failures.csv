@@ -1,0 +1,4 @@
+Method,Name,Error,Occurrences
+GET,/api/incidents,"gaierror(-2, 'Name or service not known')",4
+GET,/api/summary,"gaierror(-2, 'Name or service not known')",1
+GET,/api/incidents (filtered),"gaierror(-2, 'Name or service not known')",2

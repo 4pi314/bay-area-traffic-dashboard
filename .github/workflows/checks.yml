@@ -1,0 +1,82 @@
+name: Application checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: traffic_test
+          POSTGRES_USER: traffic
+          POSTGRES_PASSWORD: test-only-not-a-secret
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U traffic -d traffic_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://traffic:test-only-not-a-secret@localhost:5432/traffic_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m coverage run --branch --source=app,collector,db -m unittest discover -s tests -v
+      - run: python -m coverage report --fail-under=80
+      - run: python -m coverage xml -o test-artifacts/coverage.xml
+      - name: Verify isolated synthetic PostgreSQL restore
+        run: |
+          mkdir -p "$RUNNER_TEMP/pg-tools" "$RUNNER_TEMP/pg-recovery"
+          export TMPDIR="$RUNNER_TEMP/pg-recovery"
+          for tool in pg_dump pg_restore; do
+            cat > "$RUNNER_TEMP/pg-tools/$tool" <<'SH'
+          #!/usr/bin/env bash
+          exec docker run --rm --network host --user "$(id -u):$(id -g)" \
+            -e PGHOST -e PGPORT -e PGDATABASE -e PGUSER -e PGPASSWORD \
+            -v "$TMPDIR:$TMPDIR" postgres:17 "$(basename "$0")" "$@"
+          SH
+            chmod +x "$RUNNER_TEMP/pg-tools/$tool"
+          done
+          export PATH="$RUNNER_TEMP/pg-tools:$PATH"
+          python -m scripts.verify_database_recovery --output test-artifacts/database-recovery.json
+      - run: for script in scripts/*.sh; do bash -n "$script" || exit 1; done
+      - uses: azure/setup-kubectl@v4
+        with:
+          version: v1.35.0
+      - run: kubectl kustomize k8s/base > /tmp/traffic-rendered.yaml
+      - name: Render the demo Ingress controller for GKE
+        run: helm template traefik traefik --repo https://traefik.github.io/charts --version 42.4.0 --kube-version 1.36.4 -n ingress-system -f k8s/ingress/traefik-values.yaml > /tmp/traffic-traefik.yaml
+      - run: docker build -t bay-traffic-api:check .
+      - run: docker build -t bay-traffic-collector:check -f Dockerfile.collector .
+      - name: Container and database smoke check
+        env:
+          COLLECTOR_DATABASE_URL: ${{ env.TEST_DATABASE_URL }}
+        run: |
+          python -m db.seed_demo
+          docker run -d --rm --name traffic-smoke --network host -e DATA_MODE=live -e DATABASE_URL="$TEST_DATABASE_URL" bay-traffic-api:check
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:8000/readyz; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:8000/api/incidents > /tmp/traffic-response.json
+          python -c 'import json; d=json.load(open("/tmp/traffic-response.json")); assert d["meta"]["mode"]=="demo" and d["total"]==5'
+      - name: Browser smoke check
+        run: |
+          python -m pip install -r requirements-browser.txt
+          npm install --prefix "$RUNNER_TEMP/map-test" --ignore-scripts --no-audit --no-fund leaflet@1.9.4 maplibre-gl@5.7.1
+          LEAFLET_DIST="$RUNNER_TEMP/map-test/node_modules/leaflet/dist" MAPLIBRE_DIST="$RUNNER_TEMP/map-test/node_modules/maplibre-gl/dist" python tests/browser_smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-smoke
+          path: test-artifacts/
+          if-no-files-found: ignore

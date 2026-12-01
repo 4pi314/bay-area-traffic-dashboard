@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101f32">
+  <meta name="description" content="Explore reported Bay Area traffic incidents, road works and closures with verified 511 data and transparent freshness.">
+  <title>Bay Area Traffic · Regional incident observatory</title>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.7.1/dist/maplibre-gl.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script defer src="https://unpkg.com/maplibre-gl@5.7.1/dist/maplibre-gl.js" crossorigin="anonymous"></script>
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
+  <script defer src="/static/dashboard.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#incidents-title">Skip to incident reports</a>
+<header class="masthead">
+  <a class="brand" href="/" aria-label="Bay Area Traffic home"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 19 19 5M5 5h14v14"/></svg></span><span>BAY AREA <b>TRAFFIC</b><small>REGIONAL INCIDENT OBSERVATORY</small></span></a>
+  <nav aria-label="Dashboard data"><a href="#workspace">Explore the map</a><a id="data-link" href="/api/incidents">Incidents JSON</a><a href="/api/summary">Summary JSON</a></nav>
+  <div class="region-label"><span class="status-dot"></span> SAN FRANCISCO BAY AREA</div>
+</header>
+<main>
+  <section class="intro-copy" aria-label="Overview">
+    <div><p class="eyebrow">A CLOSER LOOK AT THE ROADS AHEAD</p><h1>One region.<br class="mobile-break"> Every reported disruption.</h1><p class="intro-description">Explore incidents, road works and closures across the Bay Area.</p></div>
+    <div class="source-status" aria-label="Data source"><div class="source-line"><span class="status-dot"></span><strong id="mode">Connecting to snapshot…</strong></div><p id="freshness" role="status" aria-live="polite">Checking the latest collection</p><a id="provider-link" href="https://511.org" hidden>Data provided by 511.org</a><button id="refresh" class="text-button" type="button">Refresh snapshot ↻</button></div>
+  </section>
+  <section class="summary-strip" aria-label="Snapshot overview">
+    <div class="summary-lead"><span class="metric-label">MATCHING REPORTS</span><strong id="stat-total">—</strong><span id="scope-label">All roads · all incident types</span></div>
+    <div class="type-stat collision"><span class="stat-symbol" aria-hidden="true">×</span><div><strong id="stat-collision">—</strong><span>Collisions</span></div></div>
+    <div class="type-stat closure"><span class="stat-symbol" aria-hidden="true">−</span><div><strong id="stat-closure">—</strong><span>Closures</span></div></div>
+    <div class="type-stat construction"><span class="stat-symbol" aria-hidden="true">▲</span><div><strong id="stat-construction">—</strong><span>Road works</span></div></div>
+    <div class="type-stat other"><span class="stat-symbol" aria-hidden="true">•</span><div><strong id="stat-other">—</strong><span>Other reports</span></div></div>
+  </section>
+  <div class="toolbar"><div class="corridors" role="group" aria-label="Quick road filters"><span>EXPLORE</span><button type="button" data-road="" aria-pressed="true">All roads</button><button type="button" data-road="US-101" aria-pressed="false">US 101</button><button type="button" data-road="I-80" aria-pressed="false">I-80</button><button type="button" data-road="I-880" aria-pressed="false">I-880</button><button type="button" data-road="I-280" aria-pressed="false">I-280</button></div><button id="filters-toggle" class="outline-button" type="button" aria-expanded="false" aria-controls="filters">Refine results ☷</button></div>
+  <form id="filters" aria-label="Incident filters" hidden>
+    <label>Road<input name="road" placeholder="e.g. US-101" maxlength="80"></label>
+    <label>Type<select name="type"><option value="">All types</option><option value="collision">Collision</option><option value="closure">Closure</option><option value="construction">Construction</option><option value="other">Other</option></select></label>
+    <label>Severity<select name="severity"><option value="">All levels</option><option>minor</option><option>moderate</option><option>major</option><option>severe</option><option>unknown</option></select></label>
+    <button class="primary-button" type="submit">Apply filters</button><button id="clear-filters" class="text-button" type="button">Clear filters</button>
+  </form>
+  <div id="workspace" class="workspace">
+    <section class="map-section" aria-label="Incident map"><div id="map-panel">
+      <div class="map-top"><span class="map-label"><span class="status-dot"></span> THE BAY, AT A GLANCE</span><div class="map-switch" role="group" aria-label="Base map"><button id="streets" aria-pressed="true" type="button">Streets</button><button id="aerial" aria-pressed="false" type="button">Aerial</button></div></div>
+      <div id="map" role="region" aria-label="Interactive map of reported incidents"></div>
+      <div id="flight" class="flight-label" hidden><p>FROM A WORLD OF MOVEMENT</p><strong>To the roads we call home.</strong><button id="skip-flight" type="button">Skip introduction →</button></div>
+      <div class="map-actions"><button id="fit-map" type="button" aria-label="Fit all displayed incidents">⌖ Fit reports</button><button id="globe" type="button" hidden>◎ Earth view</button><button id="area-filter" type="button" aria-pressed="false">Search this map area</button></div>
+      <div class="map-caption"><span id="map-count">Locating reports…</span><span>Reported events, not congestion speeds</span></div>
+    </div><p id="map-note" role="status"></p><div class="legend" aria-label="Incident symbols"><span class="collision">× Collision</span><span class="closure">− Closure</span><span class="construction">▲ Construction</span><span class="other">• Other</span></div></section>
+    <section class="report-section" aria-labelledby="incidents-title"><div class="report-heading"><div><p class="eyebrow">THE LATEST SNAPSHOT</p><h2 id="incidents-title" tabindex="-1">On the radar <span id="list-count">—</span></h2></div><span class="refresh-label">2 min refresh</span></div>
+      <p id="result-count" role="status" aria-live="polite">Loading incidents…</p>
+      <div id="page-warning" class="page-warning" hidden></div>
+      <ul id="incidents"></ul>
+      <div id="empty-state" class="empty-state" hidden><span aria-hidden="true">⌖</span><h3>No matching reports</h3><p>Try another road or clear your filters. No reports does not mean a road is clear.</p></div>
+      <nav id="page-nav" aria-label="Incident pages" hidden><button id="previous" type="button">← Previous</button><button id="next" type="button">Next →</button></nav>
+    </section>
+  </div>
+  <section class="data-context"><div><span class="eyebrow">KNOW WHAT YOU’RE SEEING</span><h2>Reported incidents.<br> Honest context.</h2></div><p>511 coverage reflects reported events and may not include every road. Severity is shown only when supplied. Collection failures retain the last snapshot; data older than 10 minutes is marked outdated. Map imagery is a basemap, not a live camera.</p><a href="https://511.org/open-data/traffic">About the data</a></section>
+</main>
+<footer><span class="footer-brand">BAY AREA TRAFFIC</span><p>Cloud computing course project · FastAPI / PostgreSQL / GKE<br>Synthetic incidents are labelled demo. Not driving or emergency guidance.</p><span>Built and completed by Alaa Alahmad<br><a href="https://511.org/open-data/traffic">511 SF Bay</a> · Map attribution shown on map</span></footer>
+</body>
+</html>

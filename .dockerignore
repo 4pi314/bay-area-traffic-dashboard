@@ -1,0 +1,15 @@
+.git
+.venv
+__pycache__
+.env
+.env.*
+*.env
+*.dump
+*.pem
+*.key
+credentials*.json
+service-account*.json
+tests
+docs
+benchmark-output
+test-artifacts

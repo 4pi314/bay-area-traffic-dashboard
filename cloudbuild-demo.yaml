@@ -1,0 +1,8 @@
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: [build, -t, 'us-central1-docker.pkg.dev/$PROJECT_ID/traffic/api:${_TAG}', .]
+  - name: gcr.io/cloud-builders/docker
+    args: [build, -f, Dockerfile.collector, -t, 'us-central1-docker.pkg.dev/$PROJECT_ID/traffic/collector:${_TAG}', .]
+images:
+  - 'us-central1-docker.pkg.dev/$PROJECT_ID/traffic/api:${_TAG}'
+  - 'us-central1-docker.pkg.dev/$PROJECT_ID/traffic/collector:${_TAG}'
